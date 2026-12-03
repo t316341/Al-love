@@ -148,6 +148,38 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--ink)!imp
 .gcard .ge{font-size:30px;line-height:1;width:44px;height:44px;display:grid;place-items:center;background:var(--sf);border-radius:12px;flex:none}
 .gcard .gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gcard .gt small{font-size:11.5px;color:var(--mut)}.gcard .gt b{font-size:15px;font-weight:600}.gcard .gt span{font-size:13px;color:var(--mut);white-space:pre-wrap}
 .gcard em{font-style:normal;font-size:12px;color:var(--mut);flex:none}.gcard.pay .ge{background:#fff1f2}
+.todo-add{display:flex;flex-wrap:wrap;gap:8px;margin:12px 16px 4px;align-items:center}
+.todo-add input,.todo .ed input{border:1px solid var(--sf2);background:transparent;border-radius:12px;padding:9px 12px;font-size:16px;min-height:44px;color:var(--ink);font-family:inherit}
+.todo-add input[type=text]{flex:1 1 100%;min-width:0}
+.todo-add input[type=date]{flex:1;min-width:0;padding:9px 10px}
+.todo-add .btn{flex:none;min-height:44px;padding:0 20px}
+.todo{list-style:none;margin:8px 0 0;padding:0}
+.todo li{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.todo .tk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mut,#999);background:none;padding:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;cursor:pointer}
+.todo .tk.on{background:var(--fg,#111);border-color:var(--fg,#111)}
+.todo .tt{flex:1;min-width:0;cursor:pointer;word-break:break-word;line-height:1.5}
+.todo .tt small{display:block;color:var(--mut,#888);font-size:12.5px;margin-top:2px}
+.todo .tt small.late{color:#d93025;font-weight:600}
+.todo li.done .tt{color:var(--mut,#888);text-decoration:line-through}
+.todo .ed{flex:1;display:flex;flex-direction:column;gap:8px}
+.stampc{margin:14px 16px 4px;padding:12px 14px;border-radius:16px;background:var(--sf);border:1px solid var(--line)}
+.stampc .sh{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}
+.stampc .sh span{margin-left:auto;color:var(--mut,#888);font-size:13px}
+.stampc .sg{display:grid;grid-template-columns:repeat(5,40px);justify-content:space-between;row-gap:10px}
+.stampc .sl{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--sf2);display:flex;align-items:center;justify-content:center;font-size:18px;position:relative}
+.stampc .sl .av{position:static;width:100%;height:100%;box-shadow:none;font-size:14px}
+.stampc .sl.on{border:0}
+.stampc .sl.new .av{animation:stampIn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stampIn{0%{transform:scale(2.2) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.stampc p{margin:10px 0 0;font-size:12.5px;color:var(--mut,#888)}
+#tpop{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,140%);width:min(92vw,400px);background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;z-index:60;transition:transform .35s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
+#tpop.on{transform:translate(-50%,0)}
+#tpop .av{position:static;width:44px;height:44px;box-shadow:none;font-size:16px}
+#tpop .tx{display:block!important;border:0!important;padding:0!important;margin:0!important;background:none!important;flex:1;min-width:0;font-size:15px;line-height:1.55}
+#tpop .tx>small{display:block!important;color:var(--mut,#888);font-size:12px;margin:0 0 2px}
+.tfly{position:fixed;z-index:61;pointer-events:none;font-size:18px;animation:tfly 1.1s ease-out forwards}
+@keyframes tfly{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tfly{display:none}#tpop{transition:none}.stampc .sl.new .av{animation:none}}
 .fcard{width:232px;border-radius:16px;overflow:hidden;border:1.5px solid var(--bd);background:var(--cb);color:#3a2a2a}
 .fcard .fh{background:var(--hd);color:var(--ht);padding:9px 13px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
 .fcard .fh span{margin-left:auto;font-size:15px}
@@ -362,6 +394,7 @@ async function initStore(){
   lsSet('jiaoseq-push-slot',SLOT);if(PUSH.on)setTimeout(()=>syncPush(true),1500);
   deliverDue();
   setTimeout(()=>{proCheck();planPush();setTimeout(autoPost,4000);setTimeout(careRun,2500)},1500);setInterval(()=>{deliverDue();remPlan();proCheck();planPush();autoPost();careRun();specialPlan();peekRun();diaryRun();schedRun();memRun();wxFetch();profRun()},60e3);setTimeout(schedRun,12000);setTimeout(diaryRun,9000);setTimeout(specialPlan,6000);setTimeout(memRun,20000);setTimeout(remPlan,2500);wxFetch();setTimeout(profRun,30000);setTimeout(resumeDM,800);for(const[id,c]of Object.entries(S.convs)){let ch=false;for(const m of c.msgs){if(m.f!=='me'&&!m.pay&&!m.gift&&m.t&&!CARD_RE.test(m.t)){const t2=narr(m.t);if(t2!==m.t&&CARD_RE.test(t2))m.t=t2}if(m.f==='me'||m.pay||m.gift||!m.t||!CARD_RE.test(m.t))continue;const p=payLine(m.t),g=!p&&giftLine(m.t);if(!p&&!g)continue;const sg=cardSeg(m.t);m.t=[sg.pre,sg.post].filter(Boolean).join(' ');if(p)m.pay={...p,st:'wait'};else m.gift={...g,st:'wait'};ch=true}if(ch)save('convs',id)}for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>m.f==='me'||m.pay||m.gift||m.img||m.gone||m.stk||!LAB_ONLY.test(m.t||''));if(c.msgs.length!==n0)save('convs',id)}if(!REM_ON)for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>!((m.rem||m.remFail)&&!m.t));if(c.msgs.length!==n0)save('convs',id)}
+  if(S.profile.todos)S.profile.todos=S.profile.todos.filter(t=>!t.done||Date.now()-t.done<60*864e5);
   if(!S.profile.since){S.profile.since=Date.now();save('profile','p')}if(!S.profile.rdMig){for(const[id,c]of Object.entries(S.convs))if(c.type==='dm'){const un=c.unread||0;c.msgs.forEach((m,i)=>{if(m.f!=='me'&&!m.rd&&i<c.msgs.length-un)m.rd=m.ts});save('convs',id)}S.profile.rdMig=1;save('profile','p')}setInterval(()=>{if(document.visibilityState==='visible')deliverComments()},10e3);deliverComments();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){deliverDue();resumeDM();render();deliverComments();proCheck();planPush();setTimeout(autoPost,3000);setTimeout(careRun,2000)}else{if(saveT)flush();syncPush()}});
 }
@@ -623,7 +656,7 @@ async function replyDM(cv,mode,atTs){
     :pro?`${clock}${last?`距離上一則訊息已經過了 ${ago(last.ts)}。`:'你們還沒有聊過天。'}你想主動傳訊息給${meName()}：可以分享你正在做的事、突然想到對方、問候、碎碎念、或接續之前的話題，要符合角色個性和現在的時間。不要每次都問「在幹嘛」。${pt?`（背景資訊，自然時才提：${pt}）`:''}`
     :`${clock}${pt?`（背景資訊，只有在自然的時候才提起，不要每次都提：${pt}）`:''}`;
   const pim=(pro||care||logm)?[]:pendImgs(c),nB=(care||logm)?pickCount(3):pickCount(4);
-  const prompt=`你正在扮演一個角色，在類似 LINE 的聊天軟體裡和「${meName()}」私訊聊天。\n\n${persona(ch,true)}\n\n${ctx}\n\n最近的對話：\n${hist(c)}${imgNote(pim.length)}\n\n現在換「${ch.name}」傳訊息。${nB===1?'這次只傳 1 則訊息（一行）。':`這次連續傳 ${nB} 則訊息，每則一行，像真人一則一則送出。`}每則長短可以不一樣，有時一兩個字、有時一兩句。只輸出訊息本身，不要加名字、引號或說明。${RULE(pov(cid))}${(care||logm)?'':stkHint(ch)}${(care||logm)?'':askedGift(c)?giftAsk():giftHint(!!dayEv(cid,nw.getTime())&&specials(today()).some(e=>e.kind!=='char'&&e.cids.includes(cid)),c)}${giftsCtx(ch)}${REM_ON&&remAsk(c)?remHint():''}`;
+  const prompt=`你正在扮演一個角色，在類似 LINE 的聊天軟體裡和「${meName()}」私訊聊天。\n\n${persona(ch,true)}\n\n${ctx}\n\n最近的對話：\n${hist(c)}${imgNote(pim.length)}\n\n現在換「${ch.name}」傳訊息。${nB===1?'這次只傳 1 則訊息（一行）。':`這次連續傳 ${nB} 則訊息，每則一行，像真人一則一則送出。`}每則長短可以不一樣，有時一兩個字、有時一兩句。只輸出訊息本身，不要加名字、引號或說明。${RULE(pov(cid))}${(care||logm)?'':stkHint(ch)}${(care||logm)?'':askedGift(c)?giftAsk():giftHint(!!dayEv(cid,nw.getTime())&&specials(today()).some(e=>e.kind!=='char'&&e.cids.includes(cid)),c)}${giftsCtx(ch)}${!pro&&!care?todoCtx():''}${REM_ON&&remAsk(c)?remHint():''}`;
   if(gen){try{const t=await ask(prompt,pim,true);{const all=lines(t,[ch.name]).map(l=>cleanLine(l.t)).filter(x=>x&&!/^貼圖[:：]/.test(x));return all.filter(x=>!REM_RE.test(x)).slice(0,nB).concat(all.filter(x=>REM_RE.test(x)).slice(0,2))}}catch(e){return null}}
   if(pro){ch.lastPro=Date.now();save('chars',cid)}
   const clr0=c.clr,wantRem=REM_ON&&!gen&&remWant(c);try{const t=await ask(prompt,pim,pro);if(c.clr!==clr0)throw 0;const all=lines(t,[ch.name]).map(l=>({...l,t:cleanLine(l.t)})).filter(l=>l.t),remL=all.filter(l=>REM_RE.test(l.t)).slice(0,2),ls=all.filter(l=>!REM_RE.test(l.t)).slice(0,nB).concat(remL);
@@ -711,6 +744,52 @@ function vTouch(id){const ch=S.chars[id];if(!ch)return vChars();const st=tSt(id)
   <div class="tparts">${ps.map(p=>`<button class="${p.x?'x':''}" data-act="tTap" data-id="${id}" data-k="${p.k}">${p.l}</button>`).join('')}</div>
   ${romLv(ch)>0?`<label class="chk" style="margin:6px 16px 0"><input type="checkbox" id="touch-spicy" ${S.profile.spendSpicy?'checked':''}>🔞 親密互動（18 歲以上；和消費紀錄的成人小彩蛋是同一個開關）</label>`:''}
   <p class="note" style="margin:6px 16px 24px">連續點的話，會等你停手一下再一起反應。這裡發生的事會記在你們的私訊裡。</p>`}
+/* ---------- 備忘錄（玩家自己的待辦清單；角色看得到但不會提醒） ---------- */
+const todos=()=>S.profile.todos||(S.profile.todos=[]);
+function todoWhen(t){if(!t.d)return'';const n=dn(t.d)-dn(today()),d=new Date(t.d+'T12:00:00');
+  if(!t.done&&n<0)return{txt:`已經過了 ${-n} 天`,late:1};
+  return{txt:n===0?'今天':n===1?'明天':n===2?'後天':`${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`}}
+function todoSort(a,b){if(!!a.d!==!!b.d)return a.d?-1:1;if(a.d&&b.d&&a.d!==b.d)return a.d<b.d?-1:1;return a.made-b.made}
+function vTodo(){const L=todos(),open=L.filter(t=>!t.done).sort(todoSort),done=L.filter(t=>t.done).sort((a,b)=>b.done-a.done);
+  const row=t=>{if(V.todoEdit===t.id)return`<li><div class="ed"><input type="text" id="todo-et" maxlength="60" value="${esc(drafts['todo-et']??t.t)}"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" id="todo-ed" value="${esc(drafts['todo-ed']??t.d??'')}" style="width:150px"><button class="btn sm" data-act="todoSave" data-id="${t.id}">儲存</button><button class="btn sm ghost" data-act="todoDel" data-id="${t.id}">刪除</button><button class="btn sm ghost" data-act="todoEditNo">取消</button></div></div></li>`;
+    const w=todoWhen(t);return`<li class="${t.done?'done':''}"><button class="tk ${t.done?'on':''}" data-act="todoTog" data-id="${t.id}" aria-label="${t.done?'改回沒完成':'完成'}">${t.done?'✓':''}</button><div class="tt" data-act="todoEdit" data-id="${t.id}">${esc(t.t)}${w?`<small class="${w.late?'late':''}">📅 ${esc(w.txt)}</small>`:''}</div></li>`};
+  return subHead('📝 備忘錄')+`<div class="todo-add"><input type="text" id="todo-t" maxlength="60" placeholder="要做的事，例如：交報告" value="${esc(drafts['todo-t']??'')}"><input type="date" id="todo-d" value="${esc(drafts['todo-d']??'')}" aria-label="日期（選填）"><button class="btn sm" data-act="todoAdd">新增</button></div>
+  <p class="note" style="margin:4px 16px 0">日期可以不填。角色看得到你的備忘錄，聊到相關的事時可能會提起，但不會主動提醒你。</p>
+  ${Object.keys(S.chars).length?`<div class="form" style="padding:0;margin:10px 16px 0"><label style="flex-direction:row;align-items:center;gap:10px;display:flex;font-weight:400">完成時誰來誇你<select id="todo-by" style="flex:1;min-height:40px;padding:6px 10px">${[['','隨機'],...Object.keys(S.chars).map(id=>[id,chName(id)]),['off','不用誇我']].map(([v,l])=>`<option value="${esc(v)}" ${(S.profile.todoBy||'')===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label></div>${S.profile.todoBy!=='off'?stampCard():''}`:''}
+  ${open.length?`<ul class="todo">${open.map(row).join('')}</ul>`:`<p class="note" style="margin:20px 16px;text-align:center">${L.length?'都做完了，辛苦了 🎉':'還沒有要做的事。'}</p>`}
+  ${done.length?`<div style="display:flex;align-items:center;gap:8px;margin:18px 16px 0"><button class="btn sm ghost" data-act="todoShowDone">${V.todoDone?'▾':'▸'} 已完成（${done.length}）</button>${V.todoDone?'<button class="btn sm ghost" data-act="todoClr">清除已完成</button>':''}</div>${V.todoDone?`<ul class="todo">${done.map(row).join('')}</ul>`:''}`:''}<div style="height:30px"></div>`}
+/* ---------- 備忘錄互動：打勾時角色誇你＋集點卡 ---------- */
+const PRAISE_FALLBACK=['做得好！','辛苦了，很棒。','又完成一件了，厲害。','乖，休息一下吧。','看吧，做得到的嘛。'];
+const praiseBusy={};
+function praiseWho(){const v=S.profile.todoBy||'',ids=Object.keys(S.chars);if(v==='off'||!ids.length)return null;if(v&&S.chars[v])return v;
+  return ids[Math.floor(Math.random()*ids.length)]}
+async function praiseGen(id){const c=S.chars[id];if(!c||praiseBusy[id]||!aiReady()||Date.now()<noAIUntil)return;praiseBusy[id]=1;const me=meName();
+  try{const t=await ask(`${persona(c)}\n\n${RULE(pov(id))}「${me}」在自己的備忘錄裡完成了一件事（可能是工作、家事、讀書、小事都有可能）。寫 20 句你看到時會對${me}說的不同的話，每句 25 字以內，要符合你的個性和你們的關係（可以寵溺、撒嬌、調侃、得意、心疼，各種都要有），不要提到具體是什麼事（因為會用在任何事上），不要用引號。一行一句，只輸出句子。`,null,true);
+    const L=String(t||'').split('\n').map(x=>x.replace(/^\s*[\d０-９]+[.、)）]\s*|^\s*[・•\-*]\s*/,'').replace(/^[「『"]|[」』"]$/g,'').trim()).filter(x=>x&&x.length<=40&&!/^(以下|好的)/.test(x)).slice(0,24);
+    if(L.length>=5){c.praise={at:Date.now(),lines:L};save('chars',id)}}catch(e){}finally{delete praiseBusy[id]}}
+function praiseLine(id){const c=S.chars[id],P=c.praise||{};if(!P.lines?.length||Date.now()-(P.at||0)>7*864e5)setTimeout(()=>praiseGen(id),300);
+  const L=P.lines?.length?P.lines:PRAISE_FALLBACK;let k=Math.floor(Math.random()*L.length);if(L.length>1&&L[k]===c.praiseLast)k=(k+1)%L.length;c.praiseLast=L[k];return L[k]}
+function praisePop(id,line,sub){let el=document.getElementById('tpop');if(!el){el=document.createElement('div');el.id='tpop';el.setAttribute('role','status');el.addEventListener('click',()=>el.classList.remove('on'));document.body.appendChild(el)}
+  el.innerHTML=`${av(id)}<div class="tx"><small>${esc(chName(id))}</small>${esc(line)}${sub?`<small style="margin-top:4px">${esc(sub)}</small>`:''}</div>`;
+  requestAnimationFrame(()=>el.classList.add('on'));clearTimeout(praisePop.t);praisePop.t=setTimeout(()=>el.classList.remove('on'),sub?5200:3400)}
+function praiseFx(x,y,color){const sym=['♥','♥','✦','★','♥','✧'];for(let i=0;i<14;i++){const e=document.createElement('span');e.className='tfly';e.textContent=sym[i%sym.length];
+  const a=Math.random()*Math.PI*2,r=50+Math.random()*90;e.style.cssText=`left:${x-9}px;top:${y-12}px;color:${i%3===2?'#f5b301':(color||'#e0607e')};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-40}px;animation-delay:${Math.random()*.12}s`;
+  document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}}
+const stamps=()=>S.profile.stamps||(S.profile.stamps=[]);
+function stampGiver(L){const n={};let best=null;for(const id of L){if(!S.chars[id])continue;n[id]=(n[id]||0)+1;if(!best||n[id]>=n[best])best=id}return best}
+async function stampReward(id){const c=S.chars[id];if(!c)return;ensureDM(id);const cv='dm_'+id,me=meName();let ls=[];
+  if(aiReady()&&Date.now()>=noAIUntil){try{const t=await ask(`${persona(c)}\n\n${nowClock()}\n\n${RULE(pov(id))}「${me}」在備忘錄裡集滿了 10 個印章（一共完成了 10 件事），你要送一份獎勵。寫 1～2 則私訊，其中一則「整行」換成禮物或轉帳代碼：【禮物：emoji 禮物名稱｜一句話】或【轉帳：金額｜備註】（金額只寫數字），要符合你的個性和經濟狀況。一行一則，只輸出訊息。`,null,false);
+    ls=lines(t,[c.name]).map(l=>cleanLine(l.t)).filter(Boolean).slice(0,3)}catch(e){}}
+  if(!ls.some(t=>payLine(t)||giftLine(t)))ls=[...ls.slice(0,1),'【禮物：🍰 小蛋糕｜集滿十個了，獎勵你的】'];if(ls.length<2&&!ls.some(t=>!payLine(t)&&!giftLine(t)))ls.unshift('集滿了？真乖。');
+  let used=false;for(const t of ls){if(payLine(t)||giftLine(t)){if(used)continue;used=true}pushLine(cv,id,t);await sleep(500)}save();render()}
+function stampAdd(id){const L=stamps();L.push(id);if(L.length<10)return null;const g=stampGiver(L);S.profile.stamps=[];S.profile.stampCards=(S.profile.stampCards||0)+1;if(g)stampReward(g);return g}
+function stampCard(){const L=stamps(),g=stampGiver(L);
+  return`<div class="stampc"><div class="sh"><b>🌸 集點卡</b><span>${L.length} / 10${S.profile.stampCards?`・已經集滿 ${S.profile.stampCards} 張`:''}</span></div><div class="sg">${Array.from({length:10},(_,i)=>L[i]?`<div class="sl on ${i===L.length-1&&V.stampNew?'new':''}">${av(S.chars[L[i]]?L[i]:'me')}</div>`:`<div class="sl">${i===9?'🎁':''}</div>`).join('')}</div>
+  <p>每完成一件事蓋一個章，集滿 10 個，${g?`蓋最多章的${esc(chName(g))}`:'蓋最多章的角色'}會送你一份禮物。</p></div>`}
+/* 給角色看的備忘錄（只在回覆玩家時給，主動訊息不給，避免變成提醒） */
+function todoCtx(){const L=todos(),me=meName(),now=Date.now(),open=L.filter(t=>!t.done).sort(todoSort).slice(0,8),rec=L.filter(t=>t.done&&now-t.done<2*864e5).sort((a,b)=>b.done-a.done).slice(0,3);
+  if(!open.length&&!rec.length)return'';const w=t=>{const x=todoWhen(t);return x?`（${x.txt}）`:''};
+  return`\n\n〔${me}的備忘錄（${me}自己記的待辦事項，你看得到）〕${open.length?'\n還沒做：'+open.map(t=>'・'+t.t+w(t)).join(' '):''}${rec.length?'\n最近剛完成：'+rec.map(t=>'・'+t.t).join(' '):''}\n這只是背景資料：只有聊到相關的事才可以自然提起；不要主動提醒、不要催、不要一直問做完了沒。${me}剛完成的事可以順口稱讚。`}
 /* ---------- 節日、生日、紀念日卡片 ---------- */
 const CTH={newyear:['🎆','新年快樂','✨','#fff8e6','#d4a017','#7a5200','#fff3c4'],eve:['🧧','除夕快樂','🏮','#fdecea','#c62828','#b71c1c','#ffe9a8'],spring:['🧧','新年快樂','🧨','#fdecea','#c62828','#b71c1c','#ffe9a8'],
   vday:['💌',"Happy Valentine's Day",'💕','#fdeef4','#d4537e','#d4537e','#ffffff'],white:['🤍','White Day','🍬','#f4f6fb','#9aa6c4','#5d6b8f','#ffffff'],'520':['💕','520 我愛你','💗','#fdeef4','#e0607e','#c2185b','#ffffff'],
@@ -1463,7 +1542,7 @@ function startOf(d){const p=S.profile.period;if(!p||!p.hist)return null;const h=
 function endBtn(d){const s0=startOf(d);if(!s0)return'';if(pEnds()[s0]===d)return'<button class="btn ghost" data-act="unEnd">取消「這天結束」</button>';if(d===s0)return'';return'<button class="btn ghost" data-act="endHere">這天結束經期</button>'}
 function setEnd(d){const s0=startOf(d);if(!s0){toast('這天前面沒有經期開始日');return false}pEnds()[s0]=d;const lg=dlog();for(let x=dn(d)+1;x<dn(s0)+15;x++){const k=ds(x);if(lg[k]&&lg[k].flow){delete lg[k].flow;tidy(k)}}return true}
 function vMe(){
-  let h=head('我')+`<div class="sec"><h2>我的大頭貼和名字</h2><div class="form" style="padding:0"><div class="avedit">${av('me','l')}<div style="display:flex;flex-direction:column;gap:8px"><label class="btn ghost sm" style="display:inline-flex;flex-direction:row;align-items:center;cursor:pointer;font-size:14px">${S.profile.img?'換一張照片':'上傳照片'}<input type="file" id="me-file" accept="image/*" hidden></label>${S.profile.img?'<button class="btn ghost sm" data-act="rmMeImg">移除照片</button>':''}</div></div><label>角色們會這樣叫你<input type="text" id="me-name" value="${esc(drafts['me-name']??S.profile.me??'')}" maxlength="20" placeholder="例如：小花"></label><label>你的性別 <em>角色會用對的方式稱呼你（妳／你）</em><select id="me-gen">${[['f','女（她／妳）'],['m','男（他／你）'],['x','不指定（你）']].map(([v,l])=>`<option value="${v}" ${(S.profile.gender||'f')===v?'selected':''}>${l}</option>`).join('')}</select></label></div></div>`+vAI();
+  let h=head('我')+`<div class="sec"><h2>我的大頭貼和名字</h2><div class="form" style="padding:0"><div class="avedit">${av('me','l')}<div style="display:flex;flex-direction:column;gap:8px"><label class="btn ghost sm" style="display:inline-flex;flex-direction:row;align-items:center;cursor:pointer;font-size:14px">${S.profile.img?'換一張照片':'上傳照片'}<input type="file" id="me-file" accept="image/*" hidden></label>${S.profile.img?'<button class="btn ghost sm" data-act="rmMeImg">移除照片</button>':''}</div></div><label>角色們會這樣叫你<input type="text" id="me-name" value="${esc(drafts['me-name']??S.profile.me??'')}" maxlength="20" placeholder="例如：小花"></label><label>你的性別 <em>角色會用對的方式稱呼你（妳／你）</em><select id="me-gen">${[['f','女（她／妳）'],['m','男（他／你）'],['x','不指定（你）']].map(([v,l])=>`<option value="${v}" ${(S.profile.gender||'f')===v?'selected':''}>${l}</option>`).join('')}</select></label></div></div>`+(()=>{const n=todos().filter(t=>!t.done).length,late=todos().filter(t=>!t.done&&t.d&&dn(t.d)<dn(today())).length;return`<div class="sec"><h2>備忘錄</h2><button class="btn ghost" data-act="openTodo" style="width:100%;justify-content:space-between;display:flex"><span>📝 我的備忘錄</span><span style="color:var(--mut,#888);font-weight:400">${n?`${n} 件還沒做${late?`，${late} 件過期`:''}`:'沒有待辦'} ›</span></button></div>`})()+vAI();
   h+=`<div class="sec"><h2>角色的日常</h2><label class="chk"><input type="checkbox" id="me-sched" ${S.profile.schedOff?'':'checked'}>🗓️ 讓角色每天依人設排行程</label><label class="chk"><input type="checkbox" id="me-diary" ${S.profile.diaryOff?'':'checked'}>📔 讓角色每天晚上寫日記</label><p class="note" style="margin:6px 0 0">關掉後就不會再產生，也不會用到 AI 次數；已經寫好的日記會留著。想只關掉某個角色，到「角色」裡取消勾選。</p></div>`;
   h+=`<div class="sec"><h2>💰 錢包與禮物</h2><div style="display:flex;align-items:center;gap:12px"><div class="wbal" style="flex:1;margin:0">${money(wallet().bal)}</div><button class="btn ghost sm" data-act="openWallet">紀錄和收藏</button></div></div>`;
   {const P=S.profile,an=P.annivs||[],ids=Object.keys(S.chars);
@@ -1502,7 +1581,7 @@ function render(){
   const f=document.activeElement,fid=f&&f.id,sel=f&&f.selectionStart;
   const y=window.scrollY,chatBefore=document.querySelectorAll('.chat .m,.cm').length;
   const s=V.sub;let body;
-  if(s?.k==='conv')body=vConv(s.id);else if(s?.k==='post')body=vPost(s.id);else if(s?.k==='char')body=vCharEdit(s.id);else if(s?.k==='diary')body=vDiary(s.id);else if(s?.k==='wallet')body=vWallet();else if(s?.k==='sched')body=vSched(s.id);else if(s?.k==='spend')body=vSpend(s.id);else if(s?.k==='touch')body=TOUCH_ON?vTouch(s.id):(S.convs['dm_'+s.id]?vConv('dm_'+s.id):vChars());else if(s?.k==='group')body=vGroup();
+  if(s?.k==='conv')body=vConv(s.id);else if(s?.k==='post')body=vPost(s.id);else if(s?.k==='char')body=vCharEdit(s.id);else if(s?.k==='diary')body=vDiary(s.id);else if(s?.k==='todo')body=vTodo();else if(s?.k==='wallet')body=vWallet();else if(s?.k==='sched')body=vSched(s.id);else if(s?.k==='spend')body=vSpend(s.id);else if(s?.k==='touch')body=TOUCH_ON?vTouch(s.id):(S.convs['dm_'+s.id]?vConv('dm_'+s.id):vChars());else if(s?.k==='group')body=vGroup();
   else body={chats:vChats,feed:vFeed,chars:vChars,cycle:vCycle,me:vMe}[V.tab]();
   const tabs=s?'':`<nav class="tabs">${[['chats','聊天','chat'],['feed','動態','feed'],['cycle','健康','cal'],['chars','角色','chars'],['me','我','me']].map(([k,l,i])=>`<button class="${V.tab===k?'on':''}" data-act="tab" data-id="${k}" aria-label="${l}">${ic(i)}<span class="sr">${l}</span>${k==='chats'&&(careDue()||anyUnread())&&V.tab!=='chats'?'<span class="dot"></span>':''}</button>`).join('')}</nav>`;
   app.innerHTML=`${body.startsWith('<header')?'':''}${body.replace(/^(<header[\s\S]*?<\/header>)/,'$1<main>')}</main>${tabs}`;
@@ -1666,6 +1745,21 @@ const act={
     navigator.geolocation.getCurrentPosition(async p=>{S.profile.wx={name:'目前位置',lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)};save('profile','p');const ok=await wxFetch(true);render();toast(ok?`已設定：${wxShort()}`:'已設定，天氣等一下會更新')},()=>toast('沒辦法取得位置，請改用輸入城市'),{timeout:15000,maximumAge:36e5})},
   wxClr:()=>{delete S.profile.wx;save('profile','p');render();toast('已關閉天氣')},
   cardOpen:k=>{const[cv,i]=k.split('|'),c=S.convs[cv],m=c&&c.msgs[+i];if(!m||!m.card||m.card.st==='ok')return;m.card.st='ok';save('convs',cv);render()},
+  openTodo:()=>{V.todoEdit=null;go({k:'todo'});const by=S.profile.todoBy||'';const id=by&&by!=='off'&&S.chars[by]?by:(by==='off'?null:Object.keys(S.chars).find(x=>!(S.chars[x].praise||{}).lines));if(id&&!(S.chars[id].praise||{}).lines)setTimeout(()=>praiseGen(id),800)},
+  todoAdd:()=>{const t=($('#todo-t')?.value||'').trim();if(!t){toast('先寫要做的事');return}const d=($('#todo-d')?.value||'').trim();todos().push({id:nid(),t:t.slice(0,60),d:/^\d{4}-\d{2}-\d{2}$/.test(d)?d:'',done:0,made:Date.now()});delete drafts['todo-t'];delete drafts['todo-d'];save('profile','p');render();setTimeout(()=>$('#todo-t')?.focus(),30)},
+  todoTog:id=>{const t=todos().find(x=>x.id===id);if(!t)return;t.done=t.done?0:Date.now();
+    if(!t.done){save('profile','p');render();return}
+    const who=praiseWho();if(!who){save('profile','p');toast('完成了 ✓');render();return}
+    const btn=document.querySelector(`[data-act="todoTog"][data-id="${id}"]`),r=btn?btn.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+    let g=null;if(!t.st){t.st=1;g=stampAdd(who);V.stampNew=!g}else V.stampNew=false;
+    save('profile','p');render();praiseFx(r.left+r.width/2,r.top+r.height/2,S.chars[who].color);
+    praisePop(who,praiseLine(who),g?`🎁 集點卡集滿了！${chName(g)}在私訊送了你一份禮物`:'');setTimeout(()=>{V.stampNew=false},600)},
+  todoEdit:id=>{V.todoEdit=id;delete drafts['todo-et'];delete drafts['todo-ed'];render();setTimeout(()=>$('#todo-et')?.focus(),30)},
+  todoEditNo:()=>{V.todoEdit=null;render()},
+  todoSave:id=>{const t=todos().find(x=>x.id===id);if(!t)return;const v=($('#todo-et')?.value||'').trim();if(!v){toast('不能是空白，要刪掉請按「刪除」');return}const d=($('#todo-ed')?.value||'').trim();t.t=v.slice(0,60);t.d=/^\d{4}-\d{2}-\d{2}$/.test(d)?d:'';V.todoEdit=null;delete drafts['todo-et'];delete drafts['todo-ed'];save('profile','p');render()},
+  todoDel:id=>{if(!confirm('要刪掉這一項嗎？'))return;S.profile.todos=todos().filter(x=>x.id!==id);V.todoEdit=null;save('profile','p');render()},
+  todoShowDone:()=>{V.todoDone=!V.todoDone;render()},
+  todoClr:()=>{const n=todos().filter(t=>t.done).length;if(!n||!confirm(`要清除 ${n} 件已完成的事嗎？`))return;S.profile.todos=todos().filter(t=>!t.done);save('profile','p');render()},
   remList:()=>{V.remList=!V.remList;render()},
   remDel:id=>{const r=rems().find(x=>x.id===id);if(!r)return;if(!confirm(`要取消這個提醒嗎？\n\n${remWhen(r)} ${r.what}`))return;r.off=1;r.last=Date.now();S.pushq=(S.pushq||[]).filter(x=>x.rm!==id);save();syncPush();toast('已取消提醒');render()},
   clearConv:()=>{const id=(V.sub&&V.sub.id),c=S.convs[id];if(!c)return;if(!confirm(`確定要清空「${convTitle(c)}」的聊天紀錄嗎？\n\n刪掉就救不回來了，角色也會忘記之前聊過的內容，包括自動整理的回憶（「他必須記得的事」不受影響）。`))return;if(c.type==='dm'&&S.chars[c.members[0]]){delete S.chars[c.members[0]].mem2;save('chars',c.members[0])}delete c.memTs;c.msgs=[];c.unread=0;c.replyAt=null;c.readAt=null;c.rTry=0;c.clr=(c.clr||0)+1;for(const k of[id,'r_'+id]){clearTimeout(timers[k]);delete timers[k]}clearTimeout(dmPushT[id]);delete dmPushT[id];S.pushq=(S.pushq||[]).filter(x=>!(x.rp&&x.cv===id));delete busy[id];V.convMenu=null;save('convs',id);syncPush();toast('已清空');render()},
@@ -1773,6 +1867,7 @@ app.addEventListener('change',e=>{const t=e.target;
   if(t.id==='pro-freq'&&S.pushq){S.pushq=S.pushq.filter(x=>x.at<=Date.now()||x.rm||x.sp)}
   if(t.id==='ai-model'){const prev=AI.model||DEF_LITE,v=t.value;if(v!==DEF_LITE&&v!==DEF_FLASH&&!confirm('這個模型可能要付費。\n\n如果你的 Google 帳號有綁信用卡，使用時會被收費。\n\n確定要換嗎？')){t.value=prev;return}testModel(v,prev,t)}
   if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{const d=JSON.parse(x);if(!d||typeof d!=='object'||!d.chars)throw 0;impData=d;render()}).catch(()=>toast('這不是 SynDay 的備份檔'));t.value=''}
+  if(t.id==='todo-by'){S.profile.todoBy=t.value;save('profile','p');if(t.value&&t.value!=='off'&&!(S.chars[t.value].praise||{}).lines)praiseGen(t.value);render()}
   if(t.id==='fest-on'){S.profile.festOff=!t.checked;save('profile','p');toast(t.checked?'節日時角色會傳訊息給你':'已關閉節日訊息（角色還是會知道今天是什麼節日）')}
   if(t.id==='pro-wait'){S.profile.proWait=t.checked;save('profile','p');toast(t.checked?'已設定：你沒回就先不再主動傳':'已設定：會照頻率一直主動傳');planPush()}
   if(t.id==='pro-freq'){S.profile.pro=t.value;save('profile','p');toast(t.value==='off'?'角色不會主動傳訊息了':'已設定');proCheck();syncPush();planPush()}
@@ -1781,6 +1876,7 @@ app.addEventListener('change',e=>{const t=e.target;
   if(t.id==='c-alt-file'&&t.files.length){const fs=[...t.files].slice(0,6-formAlts.length);let left=fs.length;for(const f of fs){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=160;const x=cv.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);if(formAlts.length<6)formAlts.push(cv.toDataURL('image/jpeg',.85));if(--left<=0)render()};im.onerror=()=>{toast('有一張圖片讀不出來');if(--left<=0)render()};im.src=fr.result};fr.readAsDataURL(f)}}
   if(t.id==='c-file'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=160;const x=cv.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);formImg=cv.toDataURL('image/jpeg',.85);render()};im.onerror=()=>toast('這張圖片讀不出來');im.src=fr.result};fr.readAsDataURL(t.files[0])}});
 app.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229)return;
+  if(e.target.id==='todo-t'){e.preventDefault();act.todoAdd();return}if(e.target.id==='todo-et'){e.preventDefault();act.todoSave(V.todoEdit);return}
   if(window.matchMedia('(pointer:coarse)').matches)return;
   const id=e.target.id;if(id?.startsWith('in-cm-')){e.preventDefault();sendComment()}else if(id==='in-post'){}else if(id?.startsWith('in-')){e.preventDefault();sendMsg()}});
 initStore();
