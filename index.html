@@ -1837,7 +1837,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='c-pf'||t.id==='c-cs
   if(t.id==='c-name'&&!formImg){const a=$('#c-av');if(a)a.textContent=(t.value||'?').slice(0,1)}});
 let timeDirty=false;
 app.addEventListener('focusout',e=>{const t=e.target;if(!timeDirty||(t.id!=='d-sb'&&t.id!=='d-sw'))return;setTimeout(()=>{const a=document.activeElement;if(timeDirty&&!(a&&(a.id==='d-sb'||a.id==='d-sw'))){timeDirty=false;render()}},400)});
-app.addEventListener('change',e=>{const t=e.target;
+const onChg=e=>{const t=e.target;
   if(t.id==='me-diary'){S.profile.diaryOff=!t.checked;save('profile','p');render()}
   if(t.id==='spend-spicy'||t.id==='touch-spicy'){S.profile.spendSpicy=t.checked;save('profile','p');toast(t.id==='touch-spicy'?(t.checked?'已打開親密互動':'已關閉'):t.checked?'已打開，下次產生的紀錄才會有（可以按重新產生）':'已關閉');render()}
   if(t.id==='me-sched'){S.profile.schedOff=!t.checked;save('profile','p');render()}
@@ -1874,7 +1874,10 @@ app.addEventListener('change',e=>{const t=e.target;
   if(t.id==='post-file'&&t.files.length){const room=4-postFiles.length;const fs=[...t.files].filter(f=>f.type.startsWith('image/')).slice(0,Math.max(0,room));
     if(t.files.length>room)toast('一篇最多 4 張照片');fs.forEach(f=>postFiles.push({file:f,url:URL.createObjectURL(f)}));render()}
   if(t.id==='c-alt-file'&&t.files.length){const fs=[...t.files].slice(0,6-formAlts.length);let left=fs.length;for(const f of fs){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=160;const x=cv.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);if(formAlts.length<6)formAlts.push(cv.toDataURL('image/jpeg',.85));if(--left<=0)render()};im.onerror=()=>{toast('有一張圖片讀不出來');if(--left<=0)render()};im.src=fr.result};fr.readAsDataURL(f)}}
-  if(t.id==='c-file'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=160;const x=cv.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);formImg=cv.toDataURL('image/jpeg',.85);render()};im.onerror=()=>toast('這張圖片讀不出來');im.src=fr.result};fr.readAsDataURL(t.files[0])}});
+  if(t.id==='c-file'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=160;const x=cv.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);formImg=cv.toDataURL('image/jpeg',.85);render()};im.onerror=()=>toast('這張圖片讀不出來');im.src=fr.result};fr.readAsDataURL(t.files[0])}};app.addEventListener('change',onChg);
+// Android 選檔案時 App 會跑到背景，回來時畫面重畫，原本的選檔按鈕被換掉，選好的檔案就不見了。
+// 所以按下選檔時，直接在那個按鈕上再掛一個處理；如果它已經被換掉了，就由這裡接手。
+app.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.type==='file')t.addEventListener('change',ev=>{if(!t.isConnected)onChg({target:t})},{once:true})},true)
 app.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229)return;
   if(e.target.id==='todo-t'){e.preventDefault();act.todoAdd();return}if(e.target.id==='todo-et'){e.preventDefault();act.todoSave(V.todoEdit);return}
   if(window.matchMedia('(pointer:coarse)').matches)return;
