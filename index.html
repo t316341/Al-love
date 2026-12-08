@@ -202,6 +202,14 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--ink)!imp
 .tl{padding:8px 20px 0}.ti{display:grid;grid-template-columns:52px 32px 1fr;align-items:center;gap:6px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .ti .tt{color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}.ti .te{font-size:20px;text-align:center}.ti .ta b{margin-left:8px;font-size:11px;font-weight:600;color:#fff;background:var(--acc);border-radius:20px;padding:2px 8px;vertical-align:2px}
 .ti.now{font-weight:600}.ti.now .tt{color:var(--acc)}
+.locmap{width:100%;height:auto;display:block;border-radius:18px}
+.locpulse{animation:locp 2.2s ease-out infinite;opacity:.35}
+.lglow{animation:lglow 2.4s ease-in-out infinite}@keyframes lglow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes locp{0%{transform:scale(1);opacity:.4}100%{transform:scale(2.1);opacity:0}}
+.locst{display:flex;flex-direction:column;gap:4px}.locst>b{font-size:18px}.locst span{color:var(--mut);font-size:14px}.locst span b{color:var(--ink)}
+.locpick{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--sf);display:flex;flex-direction:column;gap:2px}.locpick span{color:var(--mut);font-size:13px}
+.locrow{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.locrow small{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.locpulse,.lglow{animation:none}}
 .qbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom));width:100%;max-width:520px;background:var(--sf);border-top:1px solid var(--line);padding:8px 12px 8px 16px;display:flex;align-items:center;gap:10px;z-index:6;font-size:13px}
 .qbar .qx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}.qbar .qx b{color:var(--ink);font-weight:600;margin-right:6px}
 .qt{font-size:12.5px;line-height:1.4;padding:6px 10px;margin:0 0 4px;border-left:2px solid var(--acc);background:var(--sf);border-radius:8px;color:var(--mut);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qt b{color:var(--ink);font-weight:600;margin-right:4px}
@@ -393,7 +401,7 @@ async function initStore(){
   if(PUSH.on&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   lsSet('jiaoseq-push-slot',SLOT);if(PUSH.on)setTimeout(()=>syncPush(true),1500);
   deliverDue();
-  setTimeout(()=>{proCheck();planPush();setTimeout(autoPost,4000);setTimeout(careRun,2500)},1500);setInterval(()=>{deliverDue();remPlan();proCheck();planPush();autoPost();careRun();specialPlan();peekRun();diaryRun();schedRun();memRun();wxFetch();profRun()},60e3);setTimeout(schedRun,12000);setTimeout(diaryRun,9000);setTimeout(specialPlan,6000);setTimeout(memRun,20000);setTimeout(remPlan,2500);wxFetch();setTimeout(profRun,30000);setTimeout(resumeDM,800);for(const[id,c]of Object.entries(S.convs)){let ch=false;for(const m of c.msgs){if(m.f!=='me'&&!m.pay&&!m.gift&&m.t&&!CARD_RE.test(m.t)){const t2=narr(m.t);if(t2!==m.t&&CARD_RE.test(t2))m.t=t2}if(m.f==='me'||m.pay||m.gift||!m.t||!CARD_RE.test(m.t))continue;const p=payLine(m.t),g=!p&&giftLine(m.t);if(!p&&!g)continue;const sg=cardSeg(m.t);m.t=[sg.pre,sg.post].filter(Boolean).join(' ');if(p)m.pay={...p,st:'wait'};else m.gift={...g,st:'wait'};ch=true}if(ch)save('convs',id)}for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>m.f==='me'||m.pay||m.gift||m.img||m.gone||m.stk||!LAB_ONLY.test(m.t||''));if(c.msgs.length!==n0)save('convs',id)}if(!REM_ON)for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>!((m.rem||m.remFail)&&!m.t));if(c.msgs.length!==n0)save('convs',id)}
+  setTimeout(()=>{proCheck();planPush();setTimeout(autoPost,4000);setTimeout(careRun,2500)},1500);setInterval(()=>{try{locTick()}catch(e){}deliverDue();remPlan();proCheck();planPush();autoPost();careRun();specialPlan();peekRun();diaryRun();schedRun();memRun();wxFetch();profRun()},60e3);setTimeout(schedRun,12000);setTimeout(diaryRun,9000);setTimeout(specialPlan,6000);setTimeout(memRun,20000);setTimeout(remPlan,2500);wxFetch();setTimeout(profRun,30000);setTimeout(resumeDM,800);setTimeout(()=>{try{locTick()}catch(e){}},1200);for(const[id,c]of Object.entries(S.convs)){let ch=false;for(const m of c.msgs){if(m.f!=='me'&&!m.pay&&!m.gift&&m.t&&!CARD_RE.test(m.t)){const t2=narr(m.t);if(t2!==m.t&&CARD_RE.test(t2))m.t=t2}if(m.f==='me'||m.pay||m.gift||!m.t||!CARD_RE.test(m.t))continue;const p=payLine(m.t),g=!p&&giftLine(m.t);if(!p&&!g)continue;const sg=cardSeg(m.t);m.t=[sg.pre,sg.post].filter(Boolean).join(' ');if(p)m.pay={...p,st:'wait'};else m.gift={...g,st:'wait'};ch=true}if(ch)save('convs',id)}for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>m.f==='me'||m.pay||m.gift||m.img||m.gone||m.stk||!LAB_ONLY.test(m.t||''));if(c.msgs.length!==n0)save('convs',id)}if(!REM_ON)for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>!((m.rem||m.remFail)&&!m.t));if(c.msgs.length!==n0)save('convs',id)}
   if(S.profile.todos)S.profile.todos=S.profile.todos.filter(t=>!t.done||Date.now()-t.done<60*864e5);
   if(!S.profile.since){S.profile.since=Date.now();save('profile','p')}if(!S.profile.rdMig){for(const[id,c]of Object.entries(S.convs))if(c.type==='dm'){const un=c.unread||0;c.msgs.forEach((m,i)=>{if(m.f!=='me'&&!m.rd&&i<c.msgs.length-un)m.rd=m.ts});save('convs',id)}S.profile.rdMig=1;save('profile','p')}setInterval(()=>{if(document.visibilityState==='visible')deliverComments()},10e3);deliverComments();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){deliverDue();resumeDM();render();deliverComments();proCheck();planPush();setTimeout(autoPost,3000);setTimeout(careRun,2000)}else{if(saveT)flush();syncPush()}});
@@ -434,8 +442,8 @@ function payLine(t){const c=cardSeg(t);if(!c||c.kind!=='轉帳')return null;cons
 function giftLine(t){const c=cardSeg(t);if(!c||c.kind!=='禮物')return null;const[a,...rest]=c.body.split(/[｜|／]/);let n=(a||'').trim(),e='🎁';const em=n.match(EMOJI_RE);if(em){e=em[1];n=n.slice(em[0].length).trim()}return n?{e,n:n.slice(0,20),note:rest.join('｜').trim().slice(0,60)}:null}
 const LAB_RE=/^[・•·\-*\s]*(送禮物|送禮|轉帳|禮物)\s*[:：]\s*/,LAB_ONLY=/^[・•·\-*\s]*(送禮物|送禮|轉帳|禮物)\s*[:：]?\s*$/,LAB_TAIL=/[・•·\-*\s]*(送禮物|送禮|轉帳)\s*[:：]\s*$/;
 /* AI 有時會照抄說明裡的「・送禮物：」標籤：只有標籤的整行丟掉，標籤後面接卡片就把標籤拿掉 */
-const NAR_PAY=/[（(]\s*(?:轉帳|轉了)\s*\$?\s*([\d,，.]+\s*(?:萬|千|[kKwW])?)\s*元?(?:給([^，,（）()]{0,12}))?(?:[，,]\s*備註[:：]\s*((?:[^（）()]|[（(][^（）()]*[）)])*?))?(?:[，,][^，,（）()]*已收下)?\s*[）)]/,
-  NAR_GIFT=/[（(]\s*送(?:了|你|妳|給你|給妳)?(?:一個|一份)?禮物[:：]\s*([^，,（）()]+?)\s*(?:[（(]價值[^）)]*[）)])?(?:[，,]\s*附上一句[「『"]?((?:[^（）()「」『』"]|[（(][^（）()]*[）)])*?)[」』"]?)?(?:[，,][^，,（）()]*已收下)?\s*[）)]/,
+const NAR_PAY=/[（(【\[［]\s*(?:轉帳|轉了)\s*\$?\s*([\d,，.]+\s*(?:萬|千|[kKwW])?)\s*元?(?:給([^，,（）()]{0,12}))?(?:[，,]\s*備註[:：]\s*((?:[^（）()]|[（(][^（）()]*[）)])*?))?(?:[，,][^，,（）()]*已收下)?\s*[。.]?\s*[）)】\]］]/,
+  NAR_GIFT=/[（(【\[［]\s*送(?:了|你|妳|給你|給妳)?(?:一個|一份)?禮物[:：]\s*([^，,（）()]+?)\s*(?:[（(]價值[^）)]*[）)])?(?:[，,]\s*附上一句[「『"]?((?:[^（）()「」『』"]|[（(][^（）()]*[）)])*?)[」』"]?)?(?:[，,][^，,（）()]*已收下)?\s*[。.]?\s*[）)】\]］]/,
   NAR_STK=/^\s*[（(]\s*傳了貼圖[「『]([^」』]+)[」』]\s*[）)]\s*$/,NAR_IMG=/^\s*[（(]\s*傳了一張照片\s*[）)]\s*$/;
 /* AI 有時候會模仿聊天紀錄裡的括號說明，而不是用【轉帳：…】卡片代碼：轉回卡片，收下鍵才會出現 */
 function narr(t){t=String(t??'');if(NAR_IMG.test(t))return'';const k=t.match(NAR_STK);if(k)return`【貼圖：${k[1]}】`;
@@ -1199,7 +1207,7 @@ function vConv(id){
   if(c.type==='dm'&&document.visibilityState==='visible'){const nw=Date.now();let ch=false;for(let i=c.msgs.length-1;i>=0&&i>=c.msgs.length-60;i--){const m=c.msgs[i];if(m.f==='me')continue;if(m.rd)break;if(m.ts<=nw){m.rd=nw;ch=true}}if(ch)save('convs',id)}
   const nowS=c.type==='dm'&&schedAt(S.chars[c.members[0]],Date.now());
   let h=subHead(esc(convTitle(c))+(c.type==='group'?`<small>${c.peek?'👀 偷看中':c.members.length+1+' 人'}</small>`:nowS?`<small data-act="openSched" data-id="${c.members[0]}" style="cursor:pointer">${esc(schedIcon(nowS.cur))} ${esc(nowS.cur.a)}</small>`:c.type==='dm'&&S.chars[c.members[0]]&&S.chars[c.members[0]].bio?`<small>${esc(S.chars[c.members[0]].bio)}</small>`:''),`${TOUCH_ON&&c.type==='dm'&&S.chars[c.members[0]]?`<button class="icon" data-act="openTouch" data-id="${c.members[0]}" aria-label="陪伴" style="font-size:20px">🫶</button>`:''}<button class="icon" data-act="convMenu" aria-label="聊天室設定">${ic('more')}</button>`);
-  if(V.convMenu===id)h+=`<div class="pick"><p class="q" style="font-style:normal">${esc(convTitle(c))}${c.type==='dm'&&S.chars[c.members[0]]&&S.chars[c.members[0]].bio?`<br><small style="color:var(--mut,#888)">${esc(S.chars[c.members[0]].bio)}</small>`:''}</p><div class="btns">${c.type==='dm'&&schedEnabled(S.chars[c.members[0]])?`<button class="btn sm ghost" data-act="openSched" data-id="${c.members[0]}">🗓️ 他今天的行程</button>`:''}${c.type==='dm'?`<button class="btn sm ghost" data-act="openSpend" data-id="${c.members[0]}">💳 他的消費紀錄</button>${REM_ON?`<button class="btn sm ghost" data-act="remList">⏰ 提醒（${rems().filter(r=>r.cid===c.members[0]&&!r.off&&!r.done).length}）</button>`:''}`:''}<button class="btn sm ghost" data-act="clearConv">清空聊天紀錄</button>${c.type==='group'?'<button class="btn sm" data-act="delConv" style="background:var(--acc);color:#fff">刪除群組</button>':''}<button class="btn sm ghost" data-act="convMenuNo">取消</button></div>${c.type==='dm'&&V.remList?(()=>{const L=rems().filter(r=>r.cid===c.members[0]&&!r.off&&!r.done);return`<div style="margin-top:12px">${L.length?L.map(r=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span style="flex:1">⏰ <b>${esc(remWhen(r))}</b> ${esc(r.what)}</span><button class="btn sm ghost" data-act="remDel" data-id="${r.id}">取消</button></div>`).join(''):`<p class="note" style="margin:0">還沒有提醒。在聊天裡跟${esc(chName(c.members[0]))}說「明天 9 點提醒我吃藥」或「每天 11 點叫我睡覺」就可以。</p>`}</div>`})():''}${c.type==='dm'?'<p class="note" style="margin:10px 0 0">私訊聊天室會一直保留，想完全移除可以到「角色」刪除角色。</p>':''}</div>`;
+  if(V.convMenu===id)h+=`<div class="pick"><p class="q" style="font-style:normal">${esc(convTitle(c))}${c.type==='dm'&&S.chars[c.members[0]]&&S.chars[c.members[0]].bio?`<br><small style="color:var(--mut,#888)">${esc(S.chars[c.members[0]].bio)}</small>`:''}</p><div class="btns">${c.type==='dm'&&schedEnabled(S.chars[c.members[0]])?`<button class="btn sm ghost" data-act="openLoc" data-id="${c.members[0]}">📍 他現在在哪</button><button class="btn sm ghost" data-act="openSched" data-id="${c.members[0]}">🗓️ 他今天的行程</button>`:''}${c.type==='dm'?`<button class="btn sm ghost" data-act="openSpend" data-id="${c.members[0]}">💳 他的消費紀錄</button>${REM_ON?`<button class="btn sm ghost" data-act="remList">⏰ 提醒（${rems().filter(r=>r.cid===c.members[0]&&!r.off&&!r.done).length}）</button>`:''}`:''}<button class="btn sm ghost" data-act="clearConv">清空聊天紀錄</button>${c.type==='group'?'<button class="btn sm" data-act="delConv" style="background:var(--acc);color:#fff">刪除群組</button>':''}<button class="btn sm ghost" data-act="convMenuNo">取消</button></div>${c.type==='dm'&&V.remList?(()=>{const L=rems().filter(r=>r.cid===c.members[0]&&!r.off&&!r.done);return`<div style="margin-top:12px">${L.length?L.map(r=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span style="flex:1">⏰ <b>${esc(remWhen(r))}</b> ${esc(r.what)}</span><button class="btn sm ghost" data-act="remDel" data-id="${r.id}">取消</button></div>`).join(''):`<p class="note" style="margin:0">還沒有提醒。在聊天裡跟${esc(chName(c.members[0]))}說「明天 9 點提醒我吃藥」或「每天 11 點叫我睡覺」就可以。</p>`}</div>`})():''}${c.type==='dm'?'<p class="note" style="margin:10px 0 0">私訊聊天室會一直保留，想完全移除可以到「角色」刪除角色。</p>':''}</div>`;
   let out='',prevF=null,prevDay='';
   const lastMe=c.msgs.map(m=>m.f).lastIndexOf('me'),replied=c.msgs.slice(lastMe+1).length>0;
   c.msgs.forEach((m,i)=>{const day=new Date(m.ts).toDateString();if(day!==prevDay){out+=`<div class="daysep">${new Date(m.ts).getMonth()+1}月${new Date(m.ts).getDate()}日</div>`;prevDay=day;prevF=null}
@@ -1266,7 +1274,7 @@ function vChars(){
   const dl=ids.filter(id=>(S.chars[id].diaries||[]).length).map(id=>({id,e:S.chars[id].diaries[S.chars[id].diaries.length-1]})).sort((a,b)=>b.e.ts-a.e.ts);
   const strip=dl.length?`<div class="sec" style="border:0;padding-bottom:0"><h2>📔 日記</h2><div class="dstrip">${dl.map(({id,e})=>`<button class="dcard ${S.chars[id].dNew?'new':''}" data-act="openDiary" data-id="${id}">${av(id,'s')}<b>${esc(chName(id))}</b><small>${md(e.d)}</small><span>${esc(e.t.slice(0,40))}</span></button>`).join('')}</div></div>`:'';
   const nowL=ids.map(id=>({id,r:schedAt(S.chars[id],Date.now())})).filter(x=>x.r);
-  const sIds=ids.filter(id=>schedEnabled(S.chars[id]));const strip2=sIds.length?`<div class="sec" style="border:0;padding-bottom:0"><h2>🗓️ 他們現在在做什麼</h2><div class="dstrip">${sIds.map(id=>{const r=schedAt(S.chars[id],Date.now());return`<button class="dcard" data-act="openSched" data-id="${id}">${av(id,'s')}<b>${esc(chName(id))}</b><span style="color:var(--ink)">${r?esc(schedIcon(r.cur)+' '+r.cur.a):'點開看今天的行程'}</span></button>`}).join('')}</div></div>`:'';
+  const sIds=ids.filter(id=>schedEnabled(S.chars[id]));const strip2=sIds.length?`<div class="sec" style="border:0;padding-bottom:0"><h2>📍 他們現在在哪</h2><div class="dstrip">${sIds.map(id=>{const r=schedAt(S.chars[id],Date.now());let L=null;try{L=(S.chars[id].trail||{})[today()]?locNow(id):null}catch(e){}return`<button class="dcard" data-act="openLoc" data-id="${id}">${av(id,'s')}<b>${esc(chName(id))}</b><span style="color:var(--ink)">${r?esc(schedIcon(r.cur)+' '+r.cur.a):'點開看今天的行程'}${L?`<small style="display:block;color:var(--mut);margin-top:2px">${L.move?`${L.leg.mode[0]} 前往${esc(L.leg.to)}`:`📍 ${esc(L.st.p)}・${durS(L.nm-L.st.a)}`}</small>`:''}</span></button>`}).join('')}</div></div>`:'';
   return head('角色',`<small style="color:var(--mut);padding-right:8px">${ids.length} 位</small>`)+strip2+strip+`<div class="grid">${ids.map(id=>`<button class="card" data-act="editChar" data-id="${id}">${av(id,'l')}<b>${esc(S.chars[id].name)}</b><span>${esc(S.chars[id].bio||(S.chars[id].persona||'').split('\n')[0])}</span></button>`).join('')}<button class="card add" data-act="newChar">${ic('plus')}新增角色</button></div>`;
 }
 const TPL='例如：\n身份：28 歲的調香師，住在台北\n個性：外表冷淡、其實很會照顧人，嘴硬心軟\n說話方式：簡短、偶爾毒舌，不太用表情符號\n和我的關係：從小一起長大的鄰居\n喜歡：雨天、黑咖啡；討厭：吵鬧的地方';
@@ -1316,7 +1324,7 @@ function aware(cid){const c=S.chars[cid];if(!c)return[];const txt=(c.persona||''
 const pov=cid=>[cid,...aware(cid)];
 function schedAt(c,ts){const it=schedOf(c,dOf(ts));if(!it||!it.length)return null;const d=new Date(ts),m=d.getHours()*60+d.getMinutes(),mins=x=>{const[a,b]=x.t.split(':').map(Number);return a*60+b};
   let cur=null,next=null;for(const x of it){if(mins(x)<=m)cur=x;else{next=x;break}}if(!cur)cur={t:'00:00',e:'😴',a:'睡覺'};return{cur,next}}
-function schedCtx(cid,ts){const c=S.chars[cid],r=c&&schedAt(c,ts||Date.now());if(!r)return'';return`（參考：依照早上排的行程，這時候你大概在：${r.cur.a}。這只是參考，不用每次提起；對話中有新的安排或約定、或${meName()}說的時間和計畫不一樣，一律以對話為準，你可以臨時改變行程。）`}
+function schedCtx(cid,ts){const c=S.chars[cid],r=c&&schedAt(c,ts||Date.now());if(!r)return'';return`（參考：依照早上排的行程，這時候你大概在：${r.cur.a}。${!ts||Math.abs(ts-Date.now())<6e4?locCtx(cid):''}這只是參考，不用每次提起；對話中有新的安排或約定、或${meName()}說的時間和計畫不一樣，一律以對話為準，你可以臨時改變行程。）`}
 async function makeSched(id,quiet,force,retry){const c=S.chars[id];if(!schedEnabled(c)||schedBusy[id]||!aiReady()||Date.now()<noAIUntil)return false;if(!force&&schedOf(c))return true;
   schedBusy[id]=1;if(V.sub&&V.sub.k==='sched')render();
   const d=new Date(),me=meName(),dm=S.convs['dm_'+id],prevD=(c.diaries||[]).slice(-1)[0];
@@ -1324,22 +1332,24 @@ async function makeSched(id,quiet,force,retry){const c=S.chars[id];if(!schedEnab
   const fr=friends.map(f=>{const it=retry?null:schedOf(S.chars[f]);return it?`・${S.chars[f].name}今天的行程：${it.map(x=>`${x.t} ${x.a}${x.w&&x.w.length?`（和${x.w.join('、')}）`:''}`).join('；')}`:`・${S.chars[f].name}（今天的行程還沒排）`}).join('\n');
   const busyMe=ids.flatMap(o=>(schedOf(S.chars[o])||[]).filter(x=>(x.w||[]).includes(me)).map(x=>x.t)).sort();
   const others=`${friends.length?`\n\n他認識、有關係的角色：\n${fr}\n⚠️ 上面對方的行程只是讓你避免衝突用的，絕對不要照抄。${c.name}和他們是不同的人，有自己的工作、習慣和生活節奏，大部分時間各做各的。一起做的事一天最多 1～2 件，而且要真的符合你們的關係才排，沒有也很正常；要一起的話，時間要和對方行程對得上。`:''}${strangers.length?`\n\n行程裡只能出現上面列出的人和${me}，不要出現其他角色。`:''}${busyMe.length?`\n\n${me}今天在這些時間已經有別的安排：${[...new Set(busyMe)].join('、')}（前後大約兩小時）。跟${me}見面、約會、一起做事的行程不能排在這些時段；傳訊息、想她這種不用見面的可以。`:''}`;
-  const prompt=`你要幫一個角色排出他今天一整天的真實行程。\n\n${persona(c,true)}\n\n今天是${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}${[0,6].includes(d.getDay())?'（週末）':''}。${dayCtx(id)}${prevD?`\n他昨天的日記：${prevD.t.slice(0,200)}`:''}\n\n最近和${me}的對話（如果有約好的事，例如今晚要一起吃飯，要排進去）：\n${dm?hist(dm,16):'（沒有）'}\n\n依照他的身分、職業、個性、生活習慣，排出從起床到睡覺的行程，8 到 12 項，要具體、有生活感、符合他的人設（上班族、學生、富二代、殺手、偶像的一天都不一樣），週末和平日要不一樣。可以有一兩件跟${me}有關的事（例如想打給她、幫她買東西），但不要整天都繞著她。${others}\n\n每項一行，格式：HH:MM｜emoji｜做什麼（15 字以內）｜和誰\n（emoji 是 App 顯示用的小圖示，跟角色平常打字用不用 emoji 無關，每一項都一定要放一個 emoji，不能寫「無」或名字。）\n「和誰」寫這件事有誰一起（只能寫 ${me}${friends.length?'、'+friends.map(f=>S.chars[f].name).join('、'):''}），自己一個人或跟路人就寫「無」。\n時間由早到晚排列，只輸出行程。`;
+  const prompt=`你要幫一個角色排出他今天一整天的真實行程。\n\n${persona(c,true)}\n\n今天是${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}${[0,6].includes(d.getDay())?'（週末）':''}。${dayCtx(id)}${prevD?`\n他昨天的日記：${prevD.t.slice(0,200)}`:''}\n\n最近和${me}的對話（如果有約好的事，例如今晚要一起吃飯，要排進去）：\n${dm?hist(dm,16):'（沒有）'}\n\n依照他的身分、職業、個性、生活習慣，排出從起床到睡覺的行程，8 到 12 項，要具體、有生活感、符合他的人設（上班族、學生、富二代、殺手、偶像的一天都不一樣），週末和平日要不一樣。可以有一兩件跟${me}有關的事（例如想打給她、幫她買東西），但不要整天都繞著她。${others}\n\n每項一行，格式：HH:MM｜emoji｜做什麼（15 字以內）｜和誰｜在哪裡\n（emoji 是 App 顯示用的小圖示，跟角色平常打字用不用 emoji 無關，每一項都一定要放一個 emoji，不能寫「無」或名字。）\n「和誰」寫這件事有誰一起（只能寫 ${me}${friends.length?'、'+friends.map(f=>S.chars[f].name).join('、'):''}），自己一個人或跟路人就寫「無」。\n「在哪裡」寫他做這件事時人在什麼地方（10 字以內，例如：家、公司、學校、巷口咖啡店、某某餐廳，要符合他的身分和世界觀）。同一個地方每次都要寫一模一樣的名字；他自己的家一律寫「家」；正在移動的路上就寫「路上」。\n時間由早到晚排列，只輸出行程。`;
   try{const t=await ask(prompt,null,quiet),items=[];
     const okW=new Set([me,...friends.map(f=>S.chars[f].name)]);
-    for(const ln of String(t).split('\n')){const m=ln.match(/(\d{1,2})[:：](\d{2})\s*[｜|]\s*([^｜|]*?)\s*[｜|]\s*([^｜|]+?)\s*(?:[｜|]\s*(.*))?$/);if(!m)continue;if(!m[5]&&m[3]&&!EMOJI_RE.test(m[3])&&(okW.has(m[4].trim())||/^(無|没有|沒有|自己|none)$/i.test(m[4].trim()))){m[5]=m[4];m[4]=m[3];m[3]=''}const h=Math.min(23,+m[1]),mi=Math.min(59,+m[2]);
-      const w=(m[5]||'').split(/[、,，\s和與]+/).map(x=>x.trim()).filter(x=>okW.has(x));let a=m[4].trim().slice(0,30);
-      if(strangers.some(x=>a.includes(S.chars[x].name)))continue;{const it0={t:`${pad(h)}:${pad(mi)}`,e:(m[3].trim()||'').slice(0,8),a,...(w.length?{w}:{})};it0.e=schedIcon(it0);items.push(it0)}}
+    const isW=v=>okW.has((v||'').trim())||/^(無|没有|沒有|自己|none)$/i.test((v||'').trim())||(v||'').split(/[、,，\s和與]+/).some(x=>okW.has(x.trim()));
+    for(const ln of String(t).split('\n')){const m=ln.match(/(\d{1,2})[:：](\d{2})\s*[｜|]\s*(.*)$/);if(!m)continue;const pt=m[3].split(/[｜|]/).map(x=>x.trim());
+      let e='';if(pt.length>1&&(EMOJI_RE.test(pt[0])||(pt.length>=3&&!isW(pt[1]))))e=pt.shift();if(!pt[0])continue;const h=Math.min(23,+m[1]),mi=Math.min(59,+m[2]);
+      const w=(pt[1]||'').split(/[、,，\s和與]+/).map(x=>x.trim()).filter(x=>okW.has(x));let a=pt[0].slice(0,30);
+      if(strangers.some(x=>a.includes(S.chars[x].name)))continue;{const it0={t:`${pad(h)}:${pad(mi)}`,e:e.slice(0,8),a,...(w.length?{w}:{}),...(pt[2]?{p:pt[2].slice(0,20)}:{})};it0.e=schedIcon(it0);items.push(it0)}}
     items.sort((a,b)=>a.t<b.t?-1:1);if(items.length<3)throw 0;
     const sim=f=>{const fi=schedOf(S.chars[f])||[];if(!fi.length)return 0;const set=new Set(fi.map(x=>x.a.replace(/\s/g,'')));return items.filter(x=>set.has(x.a.replace(/\s/g,''))||fi.some(y=>y.t===x.t&&y.e===x.e)).length/items.length};
     if(friends.some(f=>sim(f)>0.4)){if(!retry){delete schedBusy[id];return makeSched(id,quiet,true,true)}throw 0}
     const cc=S.chars[id];if(!cc)return false;cc.sched={d:today(),items};save('chars',id);
     const pairN={};for(const x of items)for(const nm of(x.w||[])){const f=friends.find(f=>S.chars[f].name===nm),F=f&&S.chars[f],fit=F&&schedOf(F);if(!fit||!x.a.includes(nm)||(pairN[f]=(pairN[f]||0)+1)>2)continue;
       const tm=v=>{const[a,b]=v.split(':').map(Number);return a*60+b};if(fit.some(y=>Math.abs(tm(y.t)-tm(x.t))<=40))continue;
-      const ow=[...new Set([cc.name,...x.w.filter(n=>n!==nm)])];fit.push({t:x.t,e:x.e,a:x.a.includes(nm)?x.a.split(nm).join(cc.name):`和${cc.name}：${x.a}`,w:ow});fit.sort((a,b)=>a.t<b.t?-1:1);save('chars',f)}
+      const ow=[...new Set([cc.name,...x.w.filter(n=>n!==nm)])];fit.push({t:x.t,e:x.e,a:x.a.includes(nm)?x.a.split(nm).join(cc.name):`和${cc.name}：${x.a}`,w:ow,...(x.p?{p:x.p}:{})});fit.sort((a,b)=>a.t<b.t?-1:1);save('chars',f)}
     {const own=cc.sched.items,tm=v=>{const[a,b]=v.split(':').map(Number);return a*60+b};
       for(const f of friends){const F=S.chars[f];let k=0;for(const y of(schedOf(F)||[]))if((y.w||[]).includes(cc.name)&&y.a.includes(cc.name)&&k<2&&!own.some(z=>Math.abs(tm(z.t)-tm(y.t))<=40)){k++;
-        own.push({t:y.t,e:y.e,a:y.a.includes(cc.name)?y.a.split(cc.name).join(F.name):`和${F.name}：${y.a}`,w:[...new Set([F.name,...y.w.filter(n=>n!==cc.name)])]})}}
+        own.push({t:y.t,e:y.e,a:y.a.includes(cc.name)?y.a.split(cc.name).join(F.name):`和${F.name}：${y.a}`,w:[...new Set([F.name,...y.w.filter(n=>n!==cc.name)])],...(y.p?{p:y.p}:{})})}}
       own.sort((a,b)=>a.t<b.t?-1:1);save('chars',id)}
     return true}
   catch(e){if(!quiet)toast('行程排不出來，等一下再試');return false}finally{delete schedBusy[id];render()}}
@@ -1379,8 +1389,161 @@ function vSched(id){const c=S.chars[id];if(!c||!schedEnabled(c))return vChars();
   h+=`<div class="sec" style="padding-top:14px"><p class="note" style="margin:0">依照${esc(c.name)}的人設排的今日行程，每天會換。他聊天、發文時也會照這個行程過日子。</p></div>`;
   if(!it)h+=`<p class="note" style="padding:20px">${schedBusy[id]?'正在排今天的行程…':'還沒有行程'}</p>`;
   else h+=`<div class="tl">${it.map(x=>`<div class="ti ${r&&r.cur===x?'now':''}"><span class="tt">${x.t}</span><span class="te">${esc(schedIcon(x))}</span><span class="ta">${esc(x.a)}${r&&r.cur===x?'<b>現在</b>':''}</span></div>`).join('')}</div>
-  <div class="btns" style="padding:16px 20px"><button class="btn sm ghost" data-act="openSpend" data-id="${id}">💳 看他的消費紀錄</button><button class="btn sm ghost" data-act="schedRe" data-id="${id}" ${schedBusy[id]?'disabled':''}>${schedBusy[id]?'排行程中…':'重排今天的行程'}</button></div>`;
+  <div class="btns" style="padding:16px 20px"><button class="btn sm ghost" data-act="openLoc" data-id="${id}">📍 他現在在哪</button><button class="btn sm ghost" data-act="openSpend" data-id="${id}">💳 看他的消費紀錄</button><button class="btn sm ghost" data-act="schedRe" data-id="${id}" ${schedBusy[id]?'disabled':''}>${schedBusy[id]?'排行程中…':'重排今天的行程'}</button></div>`;
   return h}
+/* ---------- 模擬定位：從每日行程推算角色現在在哪（不是真的 GPS、不用 AI） ---------- */
+const LOC_TR=/通勤|路上|車上|開車|搭車|坐車|搭捷運|捷運上|公車上|騎車|趕去|趕往|出發去|前往|飛機上|高鐵上|火車上/;
+function actPlace(a){a=a||'';
+  if(/睡|起床|醒來|洗澡|泡澡|梳洗|洗漱|在家|回家|到家|宅在家|追劇|敷面膜|做家事|打掃|煮飯|躺/.test(a))return'家';
+  if(/上課|學校|社團|圖書館/.test(a))return'學校';
+  if(/上班|公司|開會|會議|辦公|加班|董事會|事務所|簽約|處理文件|面試|談判|報表/.test(a))return'公司';
+  if(/健身|重訓|晨跑|跑步|游泳|瑜珈|打球/.test(a))return'健身房';
+  if(/咖啡/.test(a))return'咖啡廳';
+  if(/酒吧|喝酒|小酌/.test(a))return'酒吧';
+  if(/午餐|晚餐|早午餐|吃飯|聚餐|宵夜|餐廳|約會/.test(a))return'餐廳';
+  if(/逛街|購物|超市|百貨/.test(a))return'商場';
+  if(/散步|公園/.test(a))return'公園';
+  return''}
+/* AI 寫的地點整理一下：自己的家都叫「家」 */
+function locClean(p,cid){p=String(p||'').replace(/^(在|於|到|去)/,'').replace(/[（(][^）)]*[）)]/g,'').replace(/[。.！!]+$/,'').trim().slice(0,12);
+  if(!p||/^(無|沒有|-+|—+|none|不明|不知道|同上)$/i.test(p))return'';
+  if(/路上|車上|途中|移動中|通勤/.test(p))return'~';
+  const names=[meName(),...Object.values(S.chars).map(c=>c.name)].filter(n=>n&&n.trim().length);
+  if(locKind(p)==='home'&&!names.some(n=>p.includes(n.trim()))&&!/^(她|妳|你|朋友|爸媽|父母|老家|爺爺|奶奶|外婆)/.test(p))return'家';
+  return p}
+/* 行程 → 每一項都有明確地點；'~' 代表在路上 */
+function locResolve(items,start){let prev=start||'家';return items.map(x=>{let p=x.p!==undefined?locClean(x.p):'';const tr=p==='~'||(!p&&LOC_TR.test(x.a||''));
+  if(tr){p='~';const hint=actPlace(x.a);if(hint)prev=hint}else{if(!p)p=actPlace(x.a)||prev;prev=p}return{t:x.t,e:x.e,a:x.a,p,...(x.w?{w:x.w}:{})}})}
+/* 每天的軌跡存在角色身上（只記地點和時間），保留 30 天；已經過去的時間不會因為重排行程而改變 */
+function trailSync(id){const c=S.chars[id],it=schedOf(c);if(!c||!it||!it.length)return;const d=today(),T=c.trail||(c.trail={});
+  const start=(locLast(T[ds(dn(d)-1)])||{p:'家'}).p;
+  const nw=locResolve(it,start);let v=nw;const old=T[d];
+  if(old){const n=new Date(),now=pad(n.getHours())+':'+pad(n.getMinutes());v=[...old.filter(x=>x.t<=now),...nw.filter(x=>x.t>now)]}
+  if(JSON.stringify(v)===JSON.stringify(old))return;T[d]=v;for(const k of Object.keys(T))if(k<ds(dn(d)-30))delete T[k];save('chars',id)}
+function locTick(){for(const id of Object.keys(S.chars))trailSync(id);if(V.sub&&V.sub.k==='loc')render()}
+/* 固定的亂數：同一個角色、同一個地點，位置永遠一樣 */
+const lrand=s=>{let h=hash(s)>>>0;h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/4294967296};
+function locPos(id,name){const c=S.chars[id],P=c.places||(c.places={});if(P[name])return P[name];
+  const home=P['家']||(P['家']={x:+(.34+.32*lrand(id+'hx')).toFixed(3),y:+(.4+.24*lrand(id+'hy')).toFixed(3)});if(name==='家'){save('chars',id);return home}
+  const k=locKind(name);let ang=lrand(id+name+'a')*6.283,rad=(k==='work'||k==='school'?.32:.2)+.16*lrand(id+name+'r'),x,y;
+  for(let i=0;i<14;i++){x=Math.min(.9,Math.max(.1,home.x+Math.cos(ang)*rad*1.15));y=Math.min(.86,Math.max(.14,home.y+Math.sin(ang)*rad));
+    if(Object.values(P).every(q=>Math.hypot(q.x-x,(q.y-y)*.7)>.17))break;ang+=.45;if(i===7||i===11)rad*=1.2}
+  P[name]={x:+x.toFixed(3),y:+y.toFixed(3)};const ks=Object.keys(P);if(ks.length>60)delete P[ks.find(k=>k!=='家')];save('chars',id);return P[name]}
+const hm=t=>{const[a,b]=t.split(':').map(Number);return a*60+b},hmS=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const durS=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mi=m%60;return h?`${h} 小時${mi?` ${mi} 分`:''}`:`${mi} 分鐘`};
+/* 前一天最後待在哪、幾點到的 */
+function locLast(y){if(!y||!y.length)return null;const L=y.filter(x=>x.p!=='~').sort((a,b)=>a.t<b.t?-1:1);if(!L.length)return null;const p=L[L.length-1].p;let i=L.length-1;while(i>0&&L[i-1].p===p)i--;return{p,a:hm(L[i].t)}}
+/* 一天的停留和移動：stays（在哪、幾點到、幾點走）、legs（從哪到哪、出發、抵達） */
+function locDay(id,d){const c=S.chars[id],T=c.trail||{},items=(T[d]||[]).slice().sort((a,b)=>a.t<b.t?-1:1);
+  const yl=locLast(T[ds(dn(d)-1)]);
+  const stays=[{p:yl?yl.p:'家',a:yl?yl.a-1440:0,acts:[],...(yl?{}:{u:1})}],legs=[];let trAt=null;
+  const dist=(a,b)=>{const A=locPos(id,a),B=locPos(id,b);return Math.hypot(A.x-B.x,(A.y-B.y)*.7)};
+  for(const x of items){const m=hm(x.t),cur=stays[stays.length-1];
+    if(x.p==='~'){if(trAt===null)trAt=m;cur.acts.push(x);continue}
+    if(x.p===cur.p){trAt=null;cur.acts.push(x);continue}
+    const dd=dist(cur.p,x.p),need=Math.min(45,Math.max(6,Math.round(6+dd*55)));
+    let dep=trAt!==null?trAt:m-need;if(dep<=cur.a+3)dep=cur.a+Math.max(3,Math.round((m-cur.a)/2));if(dep>=m)dep=m-3;
+    cur.d=dep;legs.push({f:cur.p,to:x.p,dep,arr:m,mode:locMode(id,dd)});stays.push({p:x.p,a:m,acts:[x]});trAt=null}
+  return{stays,legs,items}}
+/* 現在的狀態 */
+function locNow(id){const c=S.chars[id];if(!c)return null;trailSync(id);const d=today(),n=new Date(),nm=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
+  const D=locDay(id,d),leg=D.legs.find(l=>l.dep<=nm&&nm<l.arr);
+  if(leg)return{move:1,leg,prog:(nm-leg.dep)/(leg.arr-leg.dep),nm,D};
+  let st=D.stays[0];for(const s of D.stays)if(s.a<=nm)st=s;const act=[...st.acts].reverse().find(x=>hm(x.t)<=nm)||null;
+  return{st,act,nm,D,next:D.legs.find(l=>l.dep>nm)||null}}
+/* 給聊天用：角色知道自己現在在哪 */
+function locCtx(id){try{const L=locNow(id);if(!L||!(S.chars[id].trail||{})[today()])return'';return L.move?`你現在正在從「${L.leg.f}」去「${L.leg.to}」的路上（${L.leg.mode[1]}）。`:`你現在在「${L.st.p}」。`}catch(e){return''}}
+/* 定位更新時間：固定的小誤差，睡覺時比較久沒更新 */
+function locUpd(id,L){if(L.move)return'剛剛';const sl=L.act&&/睡/.test(L.act.a),w=sl?30:10,slot=Math.floor(L.nm/w),off=Math.floor(lrand(id+today()+slot)*(sl?25:8));const m=Math.max(L.st.a,slot*w-off);return L.nm-m<1.5?'剛剛':`${durS(L.nm-m)}前`}
+/* 世界觀：現代／古風／仙俠／奇幻。決定地點圖示、交通方式、地圖貼紙。角色設定可以自己選，沒選就看人設判斷 */
+const WORLD_L=[['','自動判斷'],['modern','現代'],['ancient','古風'],['xian','仙俠'],['fantasy','奇幻'],['wafu','和風'],['scifi','科幻']];
+const WORLD_RE={xian:/修仙|修真|仙界|仙門|仙宗|宗門|宗主|掌門|御劍|靈根|築基|金丹|元嬰|渡劫|飛升|仙尊|仙君|魔尊|妖族|天界|神仙|上神|仙俠|靈力|法寶|洞府|師尊/g,
+  ancient:/王爺|皇帝|皇上|太子|公主|皇后|貴妃|嬪妃|後宮|朝廷|丞相|宰相|侯爺|世子|郡主|江湖|武林|大俠|捕快|書生|鏢局|古代|古風|宮廷|王府|侯府|本王|本宮|朕|宮女|太監|錦衣衛|將軍府|朝堂|陛下/g,
+  wafu:/鬼殺隊|日輪刀|之呼吸|呼吸法|大正|明治|江戶|幕府|武士|浪人|忍者|神社|巫女|陰陽師|式神|妖怪|藤襲山|和服|浴衣|花魁|甘味處|屋敷|大名|劍道場/g,
+  scifi:/獵人協會|流浪體|深空|星艦|機甲|異能|賽博|義體|仿生人|太空|星際|外星|殖民星|基因改造|超能力|聯邦|機器人|未來都市|近未來|飛行艇|懸浮車/g,
+  fantasy:/魔法|法師|精靈|矮人|獸人|龍族|巨龍|騎士團|騎士|帝國|王國|公爵|伯爵|魔王|勇者|冒險者|公會|吸血鬼|狼人|魔族|神殿|聖騎士|巫師|女巫|西幻|奇幻|魔導|咒語|魔杖/g};
+function locWorld(c){if(!c)return'modern';if(c.world&&WORLD_RE[c.world]||c.world==='modern')return c.world;const t=(c.persona||'')+'\n'+(c.mem||'');let best='modern',n=0;
+  for(const[k,re]of Object.entries(WORLD_RE)){const m=(t.match(re)||[]).length;if(m>n||(m===n&&m>0&&k==='xian')){best=k;n=m}}return n>=2||(n===1&&best!=='fantasy'&&best!=='scifi')?best:'modern'}
+const WORLD_N={modern:'現代',ancient:'古風',xian:'仙俠',fantasy:'奇幻',wafu:'和風',scifi:'科幻'};
+const LOC_IC={modern:{home:'🏠',work:'🏢',school:'🏫',hosp:'🏥',cafe:'☕',bar:'🍸',food:'🍴',gym:'🏋️',park:'🌳',shop:'🛍️',palace:'🏛️',inn:'🏨',temple:'⛩️',camp:'⛺',mount:'⛰️',forest:'🌲',other:'📍'},
+  ancient:{home:'🏡',work:'🏯',school:'📜',hosp:'🌿',cafe:'🍵',bar:'🍶',food:'🥟',gym:'⚔️',park:'🌸',shop:'🧺',palace:'🏯',inn:'🏮',temple:'🛕',camp:'⚔️',mount:'⛰️',forest:'🎋',other:'📍'},
+  xian:{home:'🏡',work:'⛩️',school:'📜',hosp:'⚗️',cafe:'🍵',bar:'🍶',food:'🥟',gym:'⚔️',park:'🌸',shop:'🧺',palace:'🏯',inn:'🏮',temple:'⛩️',camp:'⚔️',mount:'🏔️',forest:'🎋',other:'☁️'},
+  wafu:{home:'🏡',work:'🏯',school:'📜',hosp:'🌿',cafe:'🍡',bar:'🍶',food:'🍙',gym:'🗡️',park:'🌸',shop:'🏮',palace:'🏯',inn:'♨️',temple:'⛩️',camp:'🗡️',mount:'🗻',forest:'🎋',other:'📍'},
+  scifi:{home:'🏠',work:'🏙️',school:'🔬',hosp:'🧬',cafe:'☕',bar:'🍸',food:'🍜',gym:'🦾',park:'🌳',shop:'🛍️',palace:'🏛️',inn:'🏨',temple:'🛐',camp:'🛡️',mount:'⛰️',forest:'🌲',other:'🛰️'},
+  fantasy:{home:'🏡',work:'🏰',school:'📚',hosp:'⚗️',cafe:'☕',bar:'🍺',food:'🍖',gym:'⚔️',park:'🌷',shop:'🧺',palace:'🏰',inn:'🛏️',temple:'⛪',camp:'⛺',mount:'🏔️',forest:'🌲',other:'🔮'}};
+function locKind(n){n=n||'';return/家|住處|住所|公寓|宿舍|套房|別墅|宅邸|豪宅|房間|臥室|府邸|王府|侯府|寢宮|寢殿|閨房|廂房|小院|宅院|洞府|屋敷/.test(n)?'home'
+  :/皇宮|宮殿|皇城|王城|城堡|宮$|殿$|御書房|朝堂|大殿/.test(n)?'palace':/學校|大學|教室|校園|圖書館|補習|書院|學堂|私塾|學院|藏書閣|藏經閣/.test(n)?'school'
+  :/醫院|診所|醫館|藥鋪|藥房|煉丹|藥園/.test(n)?'hosp':/客棧|旅店|旅館|驛站|飯店|溫泉/.test(n)?'inn':/咖啡|茶館|茶店|茶樓|茶坊|甘味|團子|丸子/.test(n)?'cafe'
+  :/酒吧|夜店|居酒屋|酒館|酒肆|bar/i.test(n)?'bar':/餐廳|食堂|麵|飯館|小吃|早餐店|料理|火鍋|燒肉|牛排|便當|甜點|麵包|夜市|拉麵|壽司|酒樓|食肆|膳房/.test(n)?'food'
+  :/寺|廟|道觀|神殿|教堂|祠堂|神社/.test(n)?'temple':/軍營|兵營|校場|演武場|練武場|訓練場|營地|營帳/.test(n)?'camp'
+  :/健身|球場|泳池|道館|道場|體育館|瑜珈|運動中心|訓練室/.test(n)?'gym':/森林|樹林|竹林|林中|密林/.test(n)?'forest':/山|峰|崖|谷|洞/.test(n)?'mount'
+  :/公園|河濱|海邊|步道|廣場|郊外|花園|湖|河畔|庭院/.test(n)?'park'
+  :/公司|事務所|辦公|大樓|集團|總部|工地|片場|攝影棚|警局|研究|實驗室|工作室|工廠|分局|衙門|官署|府衙|議事|公會|鏢局|協會|基地|研究所|指揮部|鬼殺隊|署$|局$/.test(n)?'work'
+  :/商場|百貨|超市|市場|便利|商店|書店|花店|超商|店$|專櫃|藥局|市集|集市|商鋪|鋪$|坊$/.test(n)?'shop':'other'}
+const locIcon=(id,p)=>LOC_IC[locWorld(S.chars[id])][p==='家'?'home':locKind(p)];
+const LOC_RICH=/總裁|老闆|董事|富二代|富家|少爺|千金|開車|跑車|司機|有錢|財閥|大少|王爺|皇帝|皇上|太子|公主|郡主|世子|侯爺|貴妃|皇后|大小姐|老爺|公爵|伯爵|貴族|國王|王子|女王/;
+function locMode(id,dist){const c=S.chars[id],w=locWorld(c),rich=LOC_RICH.test((c.persona||'')+(c.mem||'')),r=lrand(id+'mode');
+  if(dist<.13)return['🚶',w==='modern'?'走路':'步行'];
+  if(w==='ancient')return rich?['🐎','坐馬車']:r<.5?['🐎','騎馬']:['🚶','步行'];
+  if(w==='xian')return['🗡️','御劍飛行'];
+  if(w==='wafu')return rich?['🛺','坐人力車']:r<.4?['🚂','搭火車']:['🚶','步行'];
+  if(w==='scifi')return rich?['🚘','開懸浮車']:r<.5?['🚝','搭磁浮列車']:['🛸','搭飛行艇'];
+  if(w==='fantasy')return rich?['🐎','坐馬車']:r<.5?['🐎','騎馬']:['✨','走傳送陣'];
+  return rich?['🚗','開車']:r<.5?['🚗','開車']:['🚇','搭捷運']}
+const WORLD_DECO={modern:['🌷','🌿','⭐','🍀','🌼','☁️','✨','🌸','🐾'],ancient:['🌸','🎋','🍃','🪷','🐟','🎐','🍂','✨','🌾'],xian:['☁️','🌸','🍃','✨','🦋','🪷','☁️','🏔️','🌙'],fantasy:['🍄','🌲','✨','🦋','🌷','🪄','⭐','🍄','🐾'],wafu:['🌸','🍡','🎐','🍃','🐟','🌊','🦋','🌸','✨'],scifi:['🛰️','✨','💠','🔹','⚡','🌐','⭐','🪐','💫']};
+const WORLD_NIGHT={modern:'✦',ancient:'🏮',xian:'✦',fantasy:'✨',wafu:'🏮',scifi:'💠'};
+/* 手帳貼紙風的示意地圖 */
+function locMap(id,D,L,dayIsToday){const c=S.chars[id],W=360,H=250,col=c.color||'#ff7aa2',P=p=>{const q=locPos(id,p);return[q.x*W,q.y*H]};
+  const r=k=>lrand(id+'map'+k),nm=dayIsToday?L.nm:720,night=nm<360||nm>=1140,wd=locWorld(c);
+  const curve=(l,ext)=>{const[a,b]=P(l.f),[e,f]=P(l.to),k=(lrand(id+l.f+l.to)-.5)*.5,cx=(a+e)/2-(f-b)*k,cy=(b+f)/2+(e-a)*k;return ext?{a,b,e,f,cx,cy}:`M${a} ${b} Q${cx} ${cy} ${e} ${f}`};
+  const done=D.legs.filter(l=>!dayIsToday||l.arr<=L.nm),cur=dayIsToday&&L.move?L.leg:null;
+  const shown=[...new Set(['家',...D.stays.filter(s=>!dayIsToday||s.a<=L.nm).map(s=>s.p),...(cur?[cur.to]:[])])];
+  const bg=night?'#211c2c':'#fffaf1',gl=night?'#2f2940':'#efe6d8',lab=night?'#ece3f7':'#6b5a50';
+  let g=`<defs><pattern id="lgrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="${gl}" stroke-width="1"/></pattern><filter id="lsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="2" stdDeviation="1.2" flood-color="#000" flood-opacity=".18"/></filter><clipPath id="lbg"><rect width="${W}" height="${H}" rx="18"/></clipPath></defs><g clip-path="url(#lbg)">`;
+  g+=`<rect width="${W}" height="${H}" fill="${bg}"/><rect width="${W}" height="${H}" fill="url(#lgrid)"/>`;
+  const ry=H*(.2+.55*r(1));g+=`<path d="M-20 ${ry} C ${W*.3} ${ry-40+80*r(2)}, ${W*.65} ${ry-40+80*r(3)}, ${W+20} ${ry-20+40*r(4)}" stroke="${night?'#3d5a86':'#a9d8f5'}" stroke-width="16" fill="none" stroke-linecap="round" opacity=".7"/>`;
+  const deco=WORLD_DECO[wd];for(let i=0;i<deco.length;i++){const x=W*r(500+i),y=H*r(600+i);g+=`<text x="${x}" y="${y}" font-size="${11+6*r(650+i)}" opacity="${night?.45:.75}" transform="rotate(${(r(660+i)-.5)*30} ${x} ${y})">${deco[i]}</text>`}
+  if(night){const st=WORLD_NIGHT[wd];for(let i=0;i<8;i++){const x=W*r(700+i),y=H*r(800+i);g+=st==='✦'?`<text x="${x}" y="${y}" font-size="${7+5*r(900+i)}" fill="#ffe9a8">✦</text>`:`<text x="${x}" y="${y}" font-size="${10+4*r(900+i)}" class="lglow" style="animation-delay:${(r(950+i)*2).toFixed(2)}s">${st}</text>`}
+    g+=`<text x="${W-40}" y="34" font-size="22">🌙</text>`}
+  g+=done.map(l=>`<path d="${curve(l)}" stroke="${col}" stroke-width="9" fill="none" opacity=".35"/><path d="${curve(l)}" stroke="#fff" stroke-width="9" fill="none" stroke-dasharray="3 6" opacity=".5"/>`).join('');
+  if(cur)g+=`<path d="${curve(cur)}" stroke="${col}" stroke-width="2.5" fill="none" stroke-dasharray="6 5" opacity=".6"/>`;
+  g+=shown.map(p=>{const[x,y]=P(p),sel=V.locPick===p,rot=(lrand(id+p+'rot')-.5)*16;return`<g data-act="locPick" data-id="${esc(p)}" style="cursor:pointer" transform="rotate(${rot} ${x} ${y})">${sel?`<circle cx="${x}" cy="${y}" r="21" fill="${col}" opacity=".22"/>`:''}<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round" filter="url(#lsh)">${locIcon(id,p)}</text><text x="${x}" y="${y+31}" text-anchor="middle" font-size="11" font-weight="800" fill="${sel?col:lab}" stroke="${bg}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(p)}</text></g>`}).join('');
+  let mx,my,badge='';
+  if(dayIsToday&&L.move){const q=curve(L.leg,1),t=L.prog;mx=(1-t)*(1-t)*q.a+2*(1-t)*t*q.cx+t*t*q.e;my=(1-t)*(1-t)*q.b+2*(1-t)*t*q.cy+t*t*q.f;badge=L.leg.mode[0]}
+  else{const p=dayIsToday?L.st.p:D.stays[D.stays.length-1].p;[mx,my]=P(p)}
+  const img=c.img&&IMG.test(c.img)?`<image href="${c.img}" x="${mx-17}" y="${my-17}" width="34" height="34" clip-path="url(#locclip)" preserveAspectRatio="xMidYMid slice"/>`:`<circle cx="${mx}" cy="${my}" r="17" fill="${col}"/><text x="${mx}" y="${my+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${esc((c.name||'?').slice(0,1))}</text>`;
+  g+=`<defs><clipPath id="locclip"><circle cx="${mx}" cy="${my}" r="17"/></clipPath></defs><g style="pointer-events:none" transform="rotate(-4 ${mx} ${my})">${dayIsToday?`<circle class="locpulse" cx="${mx}" cy="${my}" r="21" fill="${col}" style="transform-origin:${mx}px ${my}px"/>`:''}<circle cx="${mx}" cy="${my}" r="21" fill="#fff" filter="url(#lsh)" ${dayIsToday?'':'opacity=".7"'}/>${img}<rect x="${mx-12}" y="${my-25}" width="24" height="9" fill="${col}" opacity=".55" transform="rotate(8 ${mx} ${my-21})"/>${badge?`<text x="${mx+16}" y="${my+20}" font-size="15" stroke="#fff" stroke-width="5" paint-order="stroke">${badge}</text>`:''}</g></g>`;
+  return`<svg class="locmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.name)}的位置示意地圖">${g}</svg>`}
+
+function vLoc(id){const c=S.chars[id];if(!c)return vChars();let h=subHead(`${esc(c.name)} 在哪`);
+  if(!schedEnabled(c))return h+`<p class="note" style="padding:24px 20px">定位是依照${esc(c.name)}的每日行程推算的。${S.profile.schedOff?'要先到「我」打開「每日行程」':'要先在角色設定裡打開他的每日行程'}，才會有定位。</p>`;
+  const L=locNow(id),d=today(),T=c.trail||{},has=!!T[d];
+  if(!has&&!schedBusy[id]&&!schedOf(c))setTimeout(()=>makeSched(id,true),50);
+  const days=[d,...Object.keys(T).filter(k=>k<d).sort().reverse()].slice(0,14),sel=V.locDay&&days.includes(V.locDay)?V.locDay:d,isT=sel===d,D=isT?L.D:locDay(id,sel);
+  // 狀態卡
+  let st='';
+  if(isT){if(L.move){const l=L.leg;st=`<div class="locst"><b>${l.mode[0]} ${l.mode[1]}中・前往${esc(l.to)}</b><span>${hmS(l.dep)} 從${esc(l.f)}出發，預計 <b>${hmS(l.arr)}</b> 抵達（還要 ${durS(l.arr-L.nm)}）</span></div>`}
+    else{st=`<div class="locst"><b>${locIcon(id,L.st.p)} ${esc(L.st.p)}</b><span>${L.act?`${esc(schedIcon(L.act))} ${esc(L.act.a)}・`:''}${L.st.u?'昨晚就在這裡':`${L.st.a<0?`從昨天 ${hmS(L.st.a)} `:`${hmS(L.st.a)} 抵達，`}已停留 ${durS(L.nm-L.st.a)}`}</span>${L.next?`<span>預計 ${hmS(L.next.dep)} 離開，前往${esc(L.next.to)}</span>`:has?'<span>今天應該不會再出門了</span>':''}</div>`}
+    st+=`<p class="note" style="margin:8px 0 0;font-size:12px">📍 模擬定位・依照${esc(c.name)}的行程推算・更新於${locUpd(id,L)}${!has?'<br>今天的行程還沒排好，先顯示他最後在的地方':''}</p>`}
+  else st=`<p class="note" style="margin:0">${md(sel)} 的行動軌跡</p>`;
+  h+=`<div class="sec" style="padding-top:16px">${st}<div style="margin-top:14px">${locMap(id,D,L,isT)}</div>`;
+  if(V.locPick){const p=V.locPick,vis=D.stays.filter(s=>s.p===p&&(!isT||s.a<=L.nm)),nd=Object.keys(T).filter(k=>(T[k]||[]).some(x=>x.p===p)).length;
+    h+=`<div class="locpick"><b>${locIcon(id,p)} ${esc(p)}</b><span>${vis.length?vis.map(s=>`${s.u?'昨晚':s.a<0?'昨天':hmS(s.a)}–${s.d!=null&&(!isT||s.d<=L.nm)?hmS(s.d):'現在'}`).join('、'):(isT?'今天還沒去':'這天沒去')}${nd?`・這 30 天去過 ${nd} 天`:''}</span></div>`}
+  h+=`</div>`;
+  if(days.length>1)h+=`<div class="tabs2" style="overflow-x:auto;scrollbar-width:none">${days.map(k=>`<button class="chip ${k===sel?'on':''}" data-act="locDay" data-id="${k}" style="flex:none">${k===d?'今天':k===ds(dn(d)-1)?'昨天':md(k)}</button>`).join('')}</div>`;
+  // 軌跡時間軸
+  const ev=[];const lim=isT?L.nm:1e9;
+  for(let i=0;i<D.stays.length;i++){const s=D.stays[i];if(s.a>lim)break;const leg=D.legs[i];const until=s.d!=null&&s.d<=lim?s.d:null;
+    ev.push(`<div class="ti ${isT&&!L.move&&s===L.st?'now':''}"><span class="tt">${s.u?'昨晚':s.a<0?'昨天':hmS(s.a)}</span><span class="te">${locIcon(id,s.p)}</span><span class="ta">${i===0&&(s.a<0||s.u)?'在':'抵達'}${esc(s.p)}<small style="display:block;color:var(--mut);font-weight:400;font-size:12.5px">${s.u?'':until!=null?`停留 ${durS(until-s.a)}`:isT?`已停留 ${durS(L.nm-s.a)}`:''}${s.acts.length?`${!s.u&&(until!=null||isT)?'・':''}${esc(s.acts.filter(x=>!isT||hm(x.t)<=L.nm).map(x=>x.a).slice(0,3).join('、'))}`:''}</small></span></div>`);
+    if(leg&&leg.dep<=lim)ev.push(`<div class="ti ${isT&&L.move&&L.leg===leg?'now':''}"><span class="tt">${hmS(leg.dep)}</span><span class="te">${leg.mode[0]}</span><span class="ta">離開${esc(leg.f)}・${leg.mode[1]}前往${esc(leg.to)}${isT&&L.move&&L.leg===leg?'<b>現在</b>':''}</span></div>`)}
+  h+=`<div class="sec" style="padding:16px 0 8px"><h2 style="padding:0 20px">${isT?'今天的行動軌跡':'行動軌跡'}</h2><div class="tl" style="padding-top:0">${ev.reverse().join('')}</div></div>`;
+  // 常去的地方
+  const cnt={};for(const k of Object.keys(T))for(const p of new Set((T[k]||[]).map(x=>x.p).filter(p=>p!=='~'&&p!=='家')))cnt[p]=(cnt[p]||0)+1;
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  if(top.length&&Object.keys(T).length>=2)h+=`<div class="sec"><h2>這 ${Math.min(30,Object.keys(T).length)} 天常去的地方</h2>${top.map(([p,n])=>`<div class="locrow"><span>${locIcon(id,p)}</span><b>${esc(p)}</b><small>${n} 天</small></div>`).join('')}</div>`;
+  h+=`<div class="btns" style="padding:16px 20px"><button class="btn sm ghost" data-act="openSched" data-id="${id}">🗓️ 完整行程</button></div><p class="note" style="padding:0 20px 24px">這不是真的 GPS，是依照${esc(c.name)}每天的行程推算的位置；地圖是示意圖，不是真實地圖。聊天時臨時改的計畫，定位不會跟著變。</p>`;
+  return h}
+
 let schedRunBusy=false;
 function schedDedupe(){const ids=Object.keys(S.chars).filter(id=>schedOf(S.chars[id]));for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const A=schedOf(S.chars[ids[i]]),B=schedOf(S.chars[ids[j]]);if(!A||!B)continue;const set=new Set(A.map(x=>x.a.replace(/\s/g,'')));if(B.filter(x=>set.has(x.a.replace(/\s/g,''))).length/B.length>0.5){delete S.chars[ids[j]].sched;save('chars',ids[j])}}}
 async function schedRun(){schedDedupe();if(schedRunBusy||!aiReady()||Date.now()<noAIUntil||new Date().getHours()<5)return;if(S.profile.schedOff)return;const id=Object.keys(S.chars).find(id=>schedEnabled(S.chars[id])&&!schedOf(S.chars[id])&&!schedBusy[id]);if(!id)return;schedRunBusy=true;try{await makeSched(id,true)}finally{schedRunBusy=false}}
@@ -1394,7 +1557,7 @@ function vCharEdit(id){
   if(formColor===null)formColor=c.color;if(formImg===undefined)formImg=c.img||'';if(formAlts===undefined)formAlts=[...(c.alts||[])];
   const nm=drafts['c-name']??c.name,ps=drafts['c-persona']??c.persona,rf=drafts['c-ref']??(c.ref||''),mmv=drafts['c-mem']??(c.mem||'');
   const pv=formImg&&IMG.test(formImg)?`<div class="av l" id="c-av" style="background-image:url('${formImg}')"></div>`:`<div class="av l" id="c-av">${esc((nm||'?').slice(0,1))}</div>`;
-  return subHead(id==='new'?'新增角色':'編輯角色',id!=='new'?`<button class="icon" data-act="charMenu" aria-label="角色設定">${ic('more')}</button>`:'')+(id!=='new'&&V.charMenu===id?`<div class="pick"><p class="q" style="font-style:normal">${esc(chName(id))}</p><div class="btns">${schedEnabled(S.chars[id])?`<button class="btn sm ghost" data-act="openSched" data-id="${id}">🗓️ 今天的行程</button>`:''}${TOUCH_ON?`<button class="btn sm ghost" data-act="openTouch" data-id="${id}">🫶 陪伴</button>`:''}<button class="btn sm ghost" data-act="openSpend" data-id="${id}">💳 消費紀錄</button><button class="btn sm ghost" data-act="openDiary" data-id="${id}">📔 看日記</button><button class="btn sm" data-act="delChar2" data-id="${id}" style="background:var(--acc);color:#fff">刪除角色</button><button class="btn sm ghost" data-act="charMenuNo">取消</button></div><p class="note" style="margin:10px 0 0">他的私訊、發過的貼文會一起刪掉，群組裡也會把他移出。刪掉就救不回來。</p></div>`:'')+`<div class="form"><div class="avedit">${pv}<div style="display:flex;flex-direction:column;gap:8px"><label class="btn ghost sm" style="display:inline-flex;flex-direction:row;align-items:center;cursor:pointer;font-size:14px">上傳頭像<input type="file" id="c-file" accept="image/*" hidden></label>${formImg?'<button class="btn ghost sm" data-act="rmImg">移除頭像</button>':''}</div></div>
+  return subHead(id==='new'?'新增角色':'編輯角色',id!=='new'?`<button class="icon" data-act="charMenu" aria-label="角色設定">${ic('more')}</button>`:'')+(id!=='new'&&V.charMenu===id?`<div class="pick"><p class="q" style="font-style:normal">${esc(chName(id))}</p><div class="btns">${schedEnabled(S.chars[id])?`<button class="btn sm ghost" data-act="openLoc" data-id="${id}">📍 定位</button><button class="btn sm ghost" data-act="openSched" data-id="${id}">🗓️ 今天的行程</button>`:''}${TOUCH_ON?`<button class="btn sm ghost" data-act="openTouch" data-id="${id}">🫶 陪伴</button>`:''}<button class="btn sm ghost" data-act="openSpend" data-id="${id}">💳 消費紀錄</button><button class="btn sm ghost" data-act="openDiary" data-id="${id}">📔 看日記</button><button class="btn sm" data-act="delChar2" data-id="${id}" style="background:var(--acc);color:#fff">刪除角色</button><button class="btn sm ghost" data-act="charMenuNo">取消</button></div><p class="note" style="margin:10px 0 0">他的私訊、發過的貼文會一起刪掉，群組裡也會把他移出。刪掉就救不回來。</p></div>`:'')+`<div class="form"><div class="avedit">${pv}<div style="display:flex;flex-direction:column;gap:8px"><label class="btn ghost sm" style="display:inline-flex;flex-direction:row;align-items:center;cursor:pointer;font-size:14px">上傳頭像<input type="file" id="c-file" accept="image/*" hidden></label>${formImg?'<button class="btn ghost sm" data-act="rmImg">移除頭像</button>':''}</div></div>
   <div><div style="font-weight:700;font-size:14px;margin-bottom:4px">其他頭像（選填，最多 6 張）</div><div class="note" style="margin:0 0 8px">他大約每 1～2 週會自己從這裡挑一張換上，節日時也可能換，動態會顯示他換了大頭貼。</div><div class="thumbs" style="display:flex;gap:8px;flex-wrap:wrap">${formAlts.map((u,i)=>`<div style="position:relative"><img src="${u}" alt="其他頭像" style="width:56px;height:56px;border-radius:50%;object-fit:cover"><button data-act="altDel" data-id="${i}" aria-label="移除這張" style="position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;border:0;background:var(--fg,#111);color:var(--bg,#fff);font-size:14px;line-height:1">×</button></div>`).join('')}${formAlts.length<6?`<label style="width:56px;height:56px;border-radius:50%;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:24px;color:var(--mut,#888)" aria-label="加入其他頭像">＋<input type="file" id="c-alt-file" accept="image/*" multiple hidden></label>`:''}</div></div>
   <div><div style="font-weight:700;font-size:14px;margin-bottom:6px">代表色</div><div class="sw">${COLORS.map(col=>`<button data-act="color" data-id="${col}" class="${col===formColor?'on':''}" style="background:${col}" aria-label="顏色"></button>`).join('')}</div></div>
   <label>名字<input type="text" id="c-name" value="${esc(nm)}" maxlength="20" placeholder="角色的名字"></label>
@@ -1412,6 +1575,7 @@ function vCharEdit(id){
   <label>自己發文的頻率 <em>每個角色可以不一樣。好幾個角色同時想發文時會排隊，不會擠在一起。</em><select id="c-pf">${PFREQ_LABEL.map(([v,l])=>`<option value="${v}" ${(drafts['c-pf']??(c.postFreq||'day'))===v?'selected':''}>${l}</option>`).join('')}</select>${autoNote(c,'pf')}</label>
   <label>他的生日 <em>選填。當天他會發文，其他角色也會知道（年份隨便選沒關係）</em><input type="date" id="c-bday" value="${esc(drafts['c-bday']??(c.bday||''))}"></label>
   <label>性別 <em>讓其他角色稱呼他時不會叫錯「他／她」「你／妳」。</em><select id="c-gen">${[['','從人設判斷'],['m','男'],['f','女'],['x','其他／不指定']].map(([v,l])=>`<option value="${v}" ${(drafts['c-gen']??(c.gender||''))===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>世界觀 <em>決定定位地圖的樣子、地點圖示和交通方式（例如古風會騎馬、仙俠會御劍飛行、和風坐人力車、科幻搭飛行艇）。${(drafts['c-world']??(c.world||''))===''&&c.persona?`目前判斷是「${WORLD_N[locWorld({persona:c.persona,mem:c.mem})]}」。`:''}</em><select id="c-world">${WORLD_L.map(([v,l])=>`<option value="${v}" ${(drafts['c-world']??(c.world||''))===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label>表情符號 <em>他傳訊息、發文、留言時用不用 emoji 或顏文字。</em><select id="c-emo">${EMO_LABEL.map(([v,l])=>`<option value="${v}" ${(drafts['c-emo']??(c.emoji||'auto'))===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label>私訊已讀、回覆的速度 <em>你傳訊息後會先顯示「未讀」，他看到才變「已讀」。不是秒回的角色偶爾會已讀不回一下。</em><select id="c-rs">${RSPEED_LABEL.map(([v,l])=>`<option value="${v}" ${(drafts['c-rs']??(c.rSpeed||'fast'))===v?'selected':''}>${l}</option>`).join('')}</select>${autoNote(c,'rs')}</label>
   <label>動態留言的速度 <em>他在動態看到貼文或被回覆時，多久才會留言。</em><select id="c-cs">${CSPEED_LABEL.map(([v,l])=>`<option value="${v}" ${(drafts['c-cs']??(c.cSpeed||'mid'))===v?'selected':''}>${l}</option>`).join('')}</select>${autoNote(c,'cs')}</label>
@@ -1581,7 +1745,7 @@ function render(){
   const f=document.activeElement,fid=f&&f.id,sel=f&&f.selectionStart;
   const y=window.scrollY,chatBefore=document.querySelectorAll('.chat .m,.cm').length;
   const s=V.sub;let body;
-  if(s?.k==='conv')body=vConv(s.id);else if(s?.k==='post')body=vPost(s.id);else if(s?.k==='char')body=vCharEdit(s.id);else if(s?.k==='diary')body=vDiary(s.id);else if(s?.k==='todo')body=vTodo();else if(s?.k==='wallet')body=vWallet();else if(s?.k==='sched')body=vSched(s.id);else if(s?.k==='spend')body=vSpend(s.id);else if(s?.k==='touch')body=TOUCH_ON?vTouch(s.id):(S.convs['dm_'+s.id]?vConv('dm_'+s.id):vChars());else if(s?.k==='group')body=vGroup();
+  if(s?.k==='conv')body=vConv(s.id);else if(s?.k==='post')body=vPost(s.id);else if(s?.k==='char')body=vCharEdit(s.id);else if(s?.k==='diary')body=vDiary(s.id);else if(s?.k==='todo')body=vTodo();else if(s?.k==='wallet')body=vWallet();else if(s?.k==='sched')body=vSched(s.id);else if(s?.k==='spend')body=vSpend(s.id);else if(s?.k==='loc')body=vLoc(s.id);else if(s?.k==='touch')body=TOUCH_ON?vTouch(s.id):(S.convs['dm_'+s.id]?vConv('dm_'+s.id):vChars());else if(s?.k==='group')body=vGroup();
   else body={chats:vChats,feed:vFeed,chars:vChars,cycle:vCycle,me:vMe}[V.tab]();
   const tabs=s?'':`<nav class="tabs">${[['chats','聊天','chat'],['feed','動態','feed'],['cycle','健康','cal'],['chars','角色','chars'],['me','我','me']].map(([k,l,i])=>`<button class="${V.tab===k?'on':''}" data-act="tab" data-id="${k}" aria-label="${l}">${ic(i)}<span class="sr">${l}</span>${k==='chats'&&(careDue()||anyUnread())&&V.tab!=='chats'?'<span class="dot"></span>':''}</button>`).join('')}</nav>`;
   app.innerHTML=`${body.startsWith('<header')?'':''}${body.replace(/^(<header[\s\S]*?<\/header>)/,'$1<main>')}</main>${tabs}`;
@@ -1650,12 +1814,12 @@ const act={
     const ref=($('#c-ref').value||'').trim();
     const mem=($('#c-mem').value||'').trim(),mem2=$('#c-mem2')?($('#c-mem2').value||'').trim():undefined;
     const rel={...(old.rel||{})};document.querySelectorAll('[id^="c-rel-"]').forEach(el=>{const o=el.id.slice(6);const v=el.value.trim();if(v)rel[o]=v;else delete rel[o]});
-    const pf=$('#c-pf').value,cs=$('#c-cs').value,rs=$('#c-rs').value,emo=$('#c-emo').value,gen=$('#c-gen').value,bday=(($('#c-bday')||{}).value||'');
-    const bio=$('#c-bio')?($('#c-bio').value||'').trim().slice(0,40):(old.bio||'');const next={...old,bio,alts:(formAlts||old.alts||[]).slice(0,6),name,persona,ref,mem,...(mem2!==undefined?{mem2}:{}),rel,color:formColor||COLORS[0],img:formImg||'',pro:$('#c-pro').checked,schedOn:!!($('#c-sched')||{checked:true}).checked,diary:!!($('#c-diary')||{checked:true}).checked,postFreq:pf,cSpeed:cs,rSpeed:rs,emoji:emo,gender:gen,bday};
+    const pf=$('#c-pf').value,cs=$('#c-cs').value,rs=$('#c-rs').value,emo=$('#c-emo').value,gen=$('#c-gen').value,world=(($('#c-world')||{}).value||''),bday=(($('#c-bday')||{}).value||'');
+    const bio=$('#c-bio')?($('#c-bio').value||'').trim().slice(0,40):(old.bio||'');const next={...old,bio,alts:(formAlts||old.alts||[]).slice(0,6),name,persona,ref,mem,...(mem2!==undefined?{mem2}:{}),rel,color:formColor||COLORS[0],img:formImg||'',pro:$('#c-pro').checked,schedOn:!!($('#c-sched')||{checked:true}).checked,diary:!!($('#c-diary')||{checked:true}).checked,postFreq:pf,cSpeed:cs,rSpeed:rs,emoji:emo,gender:gen,world,bday};
     if(old.postFreq!==pf)delete next.nextPostAt;
     if(new Blob([JSON.stringify(next)]).size>240000){toast('人設和參考對話加起來太長了，刪掉一些再存');return}
     S.chars[cid]=next;save('chars',cid);ensureDM(cid);if(pf==='auto'||cs==='auto'||rs==='auto')setTimeout(()=>inferAuto(cid),300);
-    ['c-name','c-bio','c-persona','c-pro','c-ref','c-mem','c-mem2','c-pf','c-cs','c-emo','c-gen','c-bday','c-diary','c-rs','c-sched'].forEach(k=>delete drafts[k]);Object.keys(drafts).filter(k=>k.startsWith('c-rel-')).forEach(k=>delete drafts[k]);formImg=undefined;formAlts=undefined;formColor=null;toast(id==='new'?`${name} 加入了 SynDay`:'已儲存');V.tab='chars';go(null);
+    ['c-name','c-bio','c-persona','c-pro','c-ref','c-mem','c-mem2','c-pf','c-cs','c-emo','c-gen','c-world','c-bday','c-diary','c-rs','c-sched'].forEach(k=>delete drafts[k]);Object.keys(drafts).filter(k=>k.startsWith('c-rel-')).forEach(k=>delete drafts[k]);formImg=undefined;formAlts=undefined;formColor=null;toast(id==='new'?`${name} 加入了 SynDay`:'已儲存');V.tab='chars';go(null);
   },
   charMenu:()=>{const id=V.sub&&V.sub.id;V.charMenu=V.charMenu===id?null:id;render()},
   charMenuNo:()=>{V.charMenu=null;render()},
@@ -1713,6 +1877,9 @@ const act={
   openWallet:()=>go({k:'wallet'}),
   openSched:id=>{V.charMenu=null;V.convMenu=null;go({k:'sched',id,from:fromConv()})},
   schedRe:id=>makeSched(id,false,true),
+  openLoc:id=>{V.charMenu=null;V.convMenu=null;V.locDay=null;V.locPick=null;go({k:'loc',id,from:fromConv()})},
+  locDay:id=>{V.locDay=id;V.locPick=null;render()},
+  locPick:id=>{V.locPick=V.locPick===id?null:id;render()},
   openTouch:id=>{if(!TOUCH_ON)return;V.charMenu=null;V.convMenu=null;go({k:'touch',id,from:fromConv()})},
   tTap:(id,el)=>tTap(id,el.dataset.k),
   tPoke:id=>tTap(id,'poke'),
@@ -1828,7 +1995,7 @@ app.addEventListener('focusout',()=>{composing=false;setTimeout(flushRender,120)
 $('#lb').addEventListener('click',()=>$('#lb').classList.remove('on'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('on')});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='like'||b.dataset.act==='zoom'||b.dataset.act==='rmPhoto'||b.closest('.acts'))e.stopPropagation();const f=act[b.dataset.act];if(f){if(b.tagName!=='INPUT')e.preventDefault();f(b.dataset.id,b,e)}});
-app.addEventListener('input',e=>{const t=e.target;if(t.id==='c-pf'||t.id==='c-cs'||t.id==='c-rs'||t.id==='c-emo'||t.id==='c-gen'){drafts[t.id]=t.value;return}
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='c-pf'||t.id==='c-cs'||t.id==='c-rs'||t.id==='c-emo'||t.id==='c-gen'||t.id==='c-world'){drafts[t.id]=t.value;return}
   if(t.id==='c-pro'||t.id==='c-diary'||t.id==='c-sched')drafts[t.id]=t.checked;else if(t.id==='imp')return;else if(t.id&&t.type!=='file'&&t.type!=='checkbox'&&t.tagName!=='SELECT')drafts[t.id]=t.value;if(t.closest('.inbar'))grow(t);
   if(t.id==='c-mem2'){const el=$('#c-m2count');if(el)el.textContent=cnt(t.value,M2MAX)}
   if(t.id==='c-mem'){const el=$('#c-mcount');if(el)el.textContent=cnt(t.value,MMAX)}
