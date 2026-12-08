@@ -538,8 +538,8 @@ function persona(c,full){
   const ps=(c.persona||'（沒有詳細設定，請自然發揮）').slice(0,full?PMAX:4000);
   const mm=(c.mem||'').trim(),mem=full?mm.slice(0,MMAX):mm.slice(-2500);
   const ref=(c.ref||'').trim(),tail=ref.slice(-(full?8000:1200)),m2=full?(c.mem2||'').trim().slice(0,M2MAX):'';
-  const emo=EMO[c.emoji||'auto']||'',gl=chGenLine(c);
-  return`【${c.name}】${gl?`\n〔性別〕${gl}`:''}\n${ps}${emo?`\n〔打字習慣〕${emo}`:''}${full?relAll(c):''}${mem?`\n\n〔${c.name}必須記得的事：這些都是真的發生過、對他很重要的事，包括他和${meName()}的關係與回憶。這些是背景，對話時要記得、絕對不能和這些矛盾；但只有在跟現在的話題有關時才用，不要每次都主動提起，也不要一直重複叮嚀同一件事〕\n${mem}`:''}${m2?`\n\n〔${c.name}記得和${meName()}之間發生過的事（從以前的聊天整理出來的回憶，前面是日期。這些是真的發生過的，要記得、不能矛盾；只在聊到相關的事時自然想起來，不要翻舊帳、不要一直提）〕\n${m2}`:''}${tail?`\n\n〔${c.name}過去說話的紀錄，請學習他的語氣、用詞、標點和說話習慣，但不要照抄內容〕\n${tail}`:''}`;
+  const emo=EMO[c.emoji||'auto']||'',gl=chGenLine(c),wl=WORLD_AI[c.world]||'';
+  return`【${c.name}】${gl?`\n〔性別〕${gl}`:''}${wl?`\n〔世界觀〕${c.name}生活在${wl}。說話用詞、提到的交通、用品、地點、吃的東西、花錢的方式都要符合這個世界觀，不要冒出不屬於這個世界的東西；不過你和${meName()}之間是用聊天軟體傳訊息，這點照常。`:''}\n${ps}${emo?`\n〔打字習慣〕${emo}`:''}${full?relAll(c):''}${mem?`\n\n〔${c.name}必須記得的事：這些都是真的發生過、對他很重要的事，包括他和${meName()}的關係與回憶。這些是背景，對話時要記得、絕對不能和這些矛盾；但只有在跟現在的話題有關時才用，不要每次都主動提起，也不要一直重複叮嚀同一件事〕\n${mem}`:''}${m2?`\n\n〔${c.name}記得和${meName()}之間發生過的事（從以前的聊天整理出來的回憶，前面是日期。這些是真的發生過的，要記得、不能矛盾；只在聊到相關的事時自然想起來，不要翻舊帳、不要一直提）〕\n${m2}`:''}${tail?`\n\n〔${c.name}過去說話的紀錄，請學習他的語氣、用詞、標點和說話習慣，但不要照抄內容〕\n${tail}`:''}`;
 }
 function relBlock(ids){
   const out=[];for(const a of ids){const c=S.chars[a];if(!c||!c.rel)continue;for(const b of ids){if(a===b||!S.chars[b])continue;const t=(c.rel[b]||'').trim();if(t)out.push(`・${c.name} 怎麼看 ${S.chars[b].name}：${t.slice(0,600)}`)}}
@@ -1456,14 +1456,17 @@ function locCtx(id){try{const L=locNow(id);if(!L||!(S.chars[id].trail||{})[today
 /* 定位更新時間：固定的小誤差，睡覺時比較久沒更新 */
 function locUpd(id,L){if(L.move)return'剛剛';const sl=L.act&&/睡/.test(L.act.a),w=sl?30:10,slot=Math.floor(L.nm/w),off=Math.floor(lrand(id+today()+slot)*(sl?25:8));const m=Math.max(L.st.a,slot*w-off);return L.nm-m<1.5?'剛剛':`${durS(L.nm-m)}前`}
 /* 世界觀：現代／古風／仙俠／奇幻。決定地點圖示、交通方式、地圖貼紙。角色設定可以自己選，沒選就看人設判斷 */
-const WORLD_L=[['','自動判斷'],['modern','現代'],['ancient','古風'],['xian','仙俠'],['fantasy','奇幻'],['wafu','和風'],['scifi','科幻']];
+const WORLD_L=[['','現代'],['ancient','古風'],['xian','仙俠'],['fantasy','奇幻'],['wafu','和風'],['scifi','科幻']];
 const WORLD_RE={xian:/修仙|修真|仙界|仙門|仙宗|宗門|宗主|掌門|御劍|靈根|築基|金丹|元嬰|渡劫|飛升|仙尊|仙君|魔尊|妖族|天界|神仙|上神|仙俠|靈力|法寶|洞府|師尊/g,
   ancient:/王爺|皇帝|皇上|太子|公主|皇后|貴妃|嬪妃|後宮|朝廷|丞相|宰相|侯爺|世子|郡主|江湖|武林|大俠|捕快|書生|鏢局|古代|古風|宮廷|王府|侯府|本王|本宮|朕|宮女|太監|錦衣衛|將軍府|朝堂|陛下/g,
   wafu:/鬼殺隊|日輪刀|之呼吸|呼吸法|大正|明治|江戶|幕府|武士|浪人|忍者|神社|巫女|陰陽師|式神|妖怪|藤襲山|和服|浴衣|花魁|甘味處|屋敷|大名|劍道場/g,
   scifi:/獵人協會|流浪體|深空|星艦|機甲|異能|賽博|義體|仿生人|太空|星際|外星|殖民星|基因改造|超能力|聯邦|機器人|未來都市|近未來|飛行艇|懸浮車/g,
   fantasy:/魔法|法師|精靈|矮人|獸人|龍族|巨龍|騎士團|騎士|帝國|王國|公爵|伯爵|魔王|勇者|冒險者|公會|吸血鬼|狼人|魔族|神殿|聖騎士|巫師|女巫|西幻|奇幻|魔導|咒語|魔杖/g};
-function locWorld(c){if(!c)return'modern';if(c.world&&WORLD_RE[c.world]||c.world==='modern')return c.world;const t=(c.persona||'')+'\n'+(c.mem||'');let best='modern',n=0;
+function locWorld(c){return c&&c.world&&WORLD_RE[c.world]?c.world:'modern'}
+/* 只當建議：看人設像哪種世界觀，在設定頁提示，玩家按了才換 */
+function worldGuess(c){if(!c)return'modern';const t=(c.persona||'')+'\n'+(c.mem||'');let best='modern',n=0;
   for(const[k,re]of Object.entries(WORLD_RE)){const m=(t.match(re)||[]).length;if(m>n||(m===n&&m>0&&k==='xian')){best=k;n=m}}return n>=2||(n===1&&best!=='fantasy'&&best!=='scifi')?best:'modern'}
+const WORLD_AI={ancient:'古代中國風格的世界（朝廷、江湖這類），沒有現代科技',xian:'仙俠修真的世界（宗門、修煉、法術這類），沒有現代科技',fantasy:'西洋奇幻的世界（王國、魔法、騎士這類），沒有現代科技',wafu:'日本和風的世界（像大正時代或和風奇幻），科技程度照人設',scifi:'近未來或科幻的世界，科技比現在先進'};
 const WORLD_N={modern:'現代',ancient:'古風',xian:'仙俠',fantasy:'奇幻',wafu:'和風',scifi:'科幻'};
 const LOC_IC={modern:{home:'🏠',work:'🏢',school:'🏫',hosp:'🏥',cafe:'☕',bar:'🍸',food:'🍴',gym:'🏋️',park:'🌳',shop:'🛍️',palace:'🏛️',inn:'🏨',temple:'⛩️',camp:'⛺',mount:'⛰️',forest:'🌲',other:'📍'},
   ancient:{home:'🏡',work:'🏯',school:'📜',hosp:'🌿',cafe:'🍵',bar:'🍶',food:'🥟',gym:'⚔️',park:'🌸',shop:'🧺',palace:'🏯',inn:'🏮',temple:'🛕',camp:'⚔️',mount:'⛰️',forest:'🎋',other:'📍'},
@@ -1541,7 +1544,8 @@ function vLoc(id){const c=S.chars[id];if(!c)return vChars();let h=subHead(`${esc
   const cnt={};for(const k of Object.keys(T))for(const p of new Set((T[k]||[]).map(x=>x.p).filter(p=>p!=='~'&&p!=='家')))cnt[p]=(cnt[p]||0)+1;
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length&&Object.keys(T).length>=2)h+=`<div class="sec"><h2>這 ${Math.min(30,Object.keys(T).length)} 天常去的地方</h2>${top.map(([p,n])=>`<div class="locrow"><span>${locIcon(id,p)}</span><b>${esc(p)}</b><small>${n} 天</small></div>`).join('')}</div>`;
-  h+=`<div class="btns" style="padding:16px 20px"><button class="btn sm ghost" data-act="openSched" data-id="${id}">🗓️ 完整行程</button></div><p class="note" style="padding:0 20px 24px">這不是真的 GPS，是依照${esc(c.name)}每天的行程推算的位置；地圖是示意圖，不是真實地圖。聊天時臨時改的計畫，定位不會跟著變。</p>`;
+  {const g=worldGuess(c);if(!c.world&&g!=='modern')h+=`<p class="note" style="padding:12px 20px 0">💡 ${esc(c.name)}看起來是「${WORLD_N[g]}」的角色？到角色設定把「世界觀」換成${WORLD_N[g]}，地圖和交通方式就會變成${WORLD_N[g]}的樣子。</p>`}
+  h+=`<div class="btns" style="padding:16px 20px"><button class="btn sm ghost" data-act="editChar" data-id="${id}">⚙️ 角色設定</button><button class="btn sm ghost" data-act="openSched" data-id="${id}">🗓️ 完整行程</button></div><p class="note" style="padding:0 20px 24px">這不是真的 GPS，是依照${esc(c.name)}每天的行程推算的位置；地圖是示意圖，不是真實地圖。聊天時臨時改的計畫，定位不會跟著變。</p>`;
   return h}
 
 let schedRunBusy=false;
@@ -1575,7 +1579,7 @@ function vCharEdit(id){
   <label>自己發文的頻率 <em>每個角色可以不一樣。好幾個角色同時想發文時會排隊，不會擠在一起。</em><select id="c-pf">${PFREQ_LABEL.map(([v,l])=>`<option value="${v}" ${(drafts['c-pf']??(c.postFreq||'day'))===v?'selected':''}>${l}</option>`).join('')}</select>${autoNote(c,'pf')}</label>
   <label>他的生日 <em>選填。當天他會發文，其他角色也會知道（年份隨便選沒關係）</em><input type="date" id="c-bday" value="${esc(drafts['c-bday']??(c.bday||''))}"></label>
   <label>性別 <em>讓其他角色稱呼他時不會叫錯「他／她」「你／妳」。</em><select id="c-gen">${[['','從人設判斷'],['m','男'],['f','女'],['x','其他／不指定']].map(([v,l])=>`<option value="${v}" ${(drafts['c-gen']??(c.gender||''))===v?'selected':''}>${l}</option>`).join('')}</select></label>
-  <label>世界觀 <em>決定定位地圖的樣子、地點圖示和交通方式（例如古風會騎馬、仙俠會御劍飛行、和風坐人力車、科幻搭飛行艇）。${(drafts['c-world']??(c.world||''))===''&&c.persona?`目前判斷是「${WORLD_N[locWorld({persona:c.persona,mem:c.mem})]}」。`:''}</em><select id="c-world">${WORLD_L.map(([v,l])=>`<option value="${v}" ${(drafts['c-world']??(c.world||''))===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>世界觀 <em>預設是現代。選了其他世界觀，定位地圖的樣子、地點圖示和交通方式會跟著換（例如古風會騎馬、仙俠會御劍飛行、和風坐人力車、科幻搭飛行艇），他聊天、發文、寫日記、排行程、花錢時的用詞也會照這個世界觀。</em><select id="c-world">${WORLD_L.map(([v,l])=>`<option value="${v}" ${(drafts['c-world']??(c.world==='modern'?'':c.world||''))===v?'selected':''}>${l}</option>`).join('')}</select>${(()=>{const cur=drafts['c-world']??(c.world==='modern'?'':c.world||''),g=worldGuess({persona:drafts['c-persona']??c.persona,mem:drafts['c-mem']??c.mem});return g!=='modern'&&cur!==g?`<span class="note" style="display:block;margin-top:6px">💡 從人設看起來像「${WORLD_N[g]}」的角色，要換成${WORLD_N[g]}嗎？<button class="btn sm ghost" data-act="worldUse" data-id="${g}" style="margin-left:6px">換成${WORLD_N[g]}</button></span>`:''})()}</label>
   <label>表情符號 <em>他傳訊息、發文、留言時用不用 emoji 或顏文字。</em><select id="c-emo">${EMO_LABEL.map(([v,l])=>`<option value="${v}" ${(drafts['c-emo']??(c.emoji||'auto'))===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label>私訊已讀、回覆的速度 <em>你傳訊息後會先顯示「未讀」，他看到才變「已讀」。不是秒回的角色偶爾會已讀不回一下。</em><select id="c-rs">${RSPEED_LABEL.map(([v,l])=>`<option value="${v}" ${(drafts['c-rs']??(c.rSpeed||'fast'))===v?'selected':''}>${l}</option>`).join('')}</select>${autoNote(c,'rs')}</label>
   <label>動態留言的速度 <em>他在動態看到貼文或被回覆時，多久才會留言。</em><select id="c-cs">${CSPEED_LABEL.map(([v,l])=>`<option value="${v}" ${(drafts['c-cs']??(c.cSpeed||'mid'))===v?'selected':''}>${l}</option>`).join('')}</select>${autoNote(c,'cs')}</label>
@@ -1879,6 +1883,7 @@ const act={
   schedRe:id=>makeSched(id,false,true),
   openLoc:id=>{V.charMenu=null;V.convMenu=null;V.locDay=null;V.locPick=null;go({k:'loc',id,from:fromConv()})},
   locDay:id=>{V.locDay=id;V.locPick=null;render()},
+  worldUse:id=>{drafts['c-world']=id;render()},
   locPick:id=>{V.locPick=V.locPick===id?null:id;render()},
   openTouch:id=>{if(!TOUCH_ON)return;V.charMenu=null;V.convMenu=null;go({k:'touch',id,from:fromConv()})},
   tTap:(id,el)=>tTap(id,el.dataset.k),
