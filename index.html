@@ -203,6 +203,64 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--ink)!imp
 .ti .tt{color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}.ti .te{font-size:20px;text-align:center}.ti .ta b{margin-left:8px;font-size:11px;font-weight:600;color:#fff;background:var(--acc);border-radius:20px;padding:2px 8px;vertical-align:2px}
 .ti.now{font-weight:600}.ti.now .tt{color:var(--acc)}
 .locmap{width:100%;height:auto;display:block;border-radius:18px}
+/* 來電／通話 */
+#callv{display:none;position:fixed;inset:0;z-index:9999;color:#fff;overflow:hidden}
+#callv.on{display:block}
+body.incall{overflow:hidden}
+#callv .cbg{position:absolute;inset:-40px;background:var(--cc,#c46) center/cover;filter:blur(36px) brightness(.5) saturate(1.2);transform:scale(1.15)}
+#callv .cbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),color-mix(in srgb,var(--cc,#c46) 35%,rgba(0,0,0,.55)))}
+#callv .cwrap{position:relative;height:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 0 0;box-sizing:border-box}
+#callv .ctop{margin-top:clamp(36px,10vh,110px);display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+#callv.talk .ctop{margin-top:clamp(20px,5vh,60px)}
+#callv .cav{width:118px;height:118px;border-radius:50%;position:relative;border:3px solid rgba(255,255,255,.85);box-shadow:0 10px 40px rgba(0,0,0,.3);transition:width .3s,height .3s}
+#callv.talk .cav{width:92px;height:92px}
+#callv .cav img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+#callv .cav span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--cc,#c46);font-size:44px;font-weight:800}
+#callv .cav.rip::before,#callv .cav.rip::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:crip 2s ease-out infinite}
+#callv .cav.rip::after{animation-delay:1s}
+@keyframes crip{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
+#callv .cav.spk{box-shadow:0 0 0 6px rgba(255,255,255,.18),0 10px 40px rgba(0,0,0,.3);animation:cspk 1.2s ease-in-out infinite}
+@keyframes cspk{50%{box-shadow:0 0 0 12px rgba(255,255,255,.1),0 10px 40px rgba(0,0,0,.3)}}
+#callv .cname{font-size:28px;margin-top:10px;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+#callv .cst{font-size:16px;opacity:.9;font-variant-numeric:tabular-nums}
+#callv .capp{font-size:12px;opacity:.6}
+#callv .cwave{display:flex;gap:4px;align-items:center;height:30px;margin:14px 0 4px;flex:none}
+#callv .cwave i{width:4px;height:6px;border-radius:3px;background:rgba(255,255,255,.75);transition:height .2s}
+#callv .cwave.on i{animation:cwv .9s ease-in-out infinite}
+#callv .cwave.on i:nth-child(2n){animation-delay:.15s}#callv .cwave.on i:nth-child(3n){animation-delay:.3s}#callv .cwave.on i:nth-child(4n){animation-delay:.45s}
+@keyframes cwv{0%,100%{height:6px}50%{height:26px}}
+#callv .csub{flex:1;width:100%;max-width:520px;overflow-y:auto;padding:6px 26px 10px;box-sizing:border-box;text-align:center;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+#callv .csub p{font-size:19px;line-height:1.55;margin:12px 0;text-shadow:0 1px 8px rgba(0,0,0,.35);animation:csub .35s ease-out}
+#callv .csub p.me{font-size:15px;opacity:.72}
+#callv .csub p.me::before{content:"你：";opacity:.8}
+#callv .csub p.dots i{display:inline-block;width:7px;height:7px;margin:0 3px;border-radius:50%;background:#fff;opacity:.6;animation:cdot 1.2s infinite}
+#callv .csub p.dots i:nth-child(2){animation-delay:.2s}#callv .csub p.dots i:nth-child(3){animation-delay:.4s}
+@keyframes cdot{50%{opacity:.15}}
+@keyframes csub{from{opacity:0;transform:translateY(8px)}}
+#callv .cin{display:flex;gap:8px;width:100%;max-width:520px;padding:0 18px;box-sizing:border-box;flex:none}
+#callv .cin textarea{flex:1;border:0;border-radius:22px;padding:11px 16px;font:inherit;font-size:16px;color:#fff;background:rgba(255,255,255,.2);resize:none;outline:none}
+#callv .cin textarea::placeholder{color:rgba(255,255,255,.65)}
+#callv .csend{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#333;font-size:18px;flex:none;cursor:pointer}
+#callv .cbtns{display:flex;justify-content:space-around;width:100%;max-width:400px;margin:auto 0 calc(40px + env(safe-area-inset-bottom));padding-top:18px;flex:none}
+#callv.talk .cbtns{margin-top:12px;margin-bottom:calc(38px + env(safe-area-inset-bottom))}
+#callv .cbtns.one{justify-content:center}
+#callv .cbtn{width:70px;height:70px;border-radius:50%;border:0;color:#fff;font-size:28px;position:relative;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#callv .cbtn small{position:absolute;left:50%;top:78px;transform:translateX(-50%);font-size:13px;white-space:nowrap;opacity:.9}
+#callv .cbtn .ci{display:inline-block}
+#callv .cbtn.red{background:#ff3b30}#callv .cbtn.red .ci{transform:rotate(135deg)}
+#callv .cbtn.green{background:#34c759}#callv .cbtn.gray{background:rgba(255,255,255,.25)}
+#callv .cbtn.shake .ci{animation:cshk 1.4s ease-in-out infinite}
+@keyframes cshk{0%,40%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-14deg)}10%,20%,30%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){#callv *{animation:none!important}}
+.callb{background:var(--sf);border-radius:18px;padding:10px 14px;min-width:190px;max-width:290px}
+.m.me .callb{margin-left:auto}
+.callb .cbh{display:flex;gap:10px;align-items:center;cursor:pointer}
+.callb .cbi{width:34px;height:34px;border-radius:50%;background:#34c759;display:grid;place-items:center;font-size:16px;flex:none}
+.callb.miss .cbi{background:#ff3b30}
+.callb .cbh b{display:block;font-size:15px}.callb .cbh small{display:block;color:var(--mut);font-size:12.5px}
+.callb .cbl{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;max-height:320px;overflow:auto;font-size:14px;line-height:1.5}
+.callb .cbl p{margin:5px 0}.callb .cbl b{margin-right:6px;color:var(--mut);font-weight:600}
+
 .locpulse{animation:locp 2.2s ease-out infinite;opacity:.35}
 .lglow{animation:lglow 2.4s ease-in-out infinite}@keyframes lglow{0%,100%{opacity:.55}50%{opacity:1}}
 @keyframes locp{0%{transform:scale(1);opacity:.4}100%{transform:scale(2.1);opacity:0}}
@@ -401,10 +459,10 @@ async function initStore(){
   if(PUSH.on&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   lsSet('jiaoseq-push-slot',SLOT);if(PUSH.on)setTimeout(()=>syncPush(true),1500);
   deliverDue();
-  setTimeout(()=>{proCheck();planPush();setTimeout(autoPost,4000);setTimeout(careRun,2500)},1500);setInterval(()=>{try{locTick()}catch(e){}deliverDue();remPlan();proCheck();planPush();autoPost();careRun();specialPlan();peekRun();diaryRun();schedRun();memRun();wxFetch();profRun()},60e3);setTimeout(schedRun,12000);setTimeout(diaryRun,9000);setTimeout(specialPlan,6000);setTimeout(memRun,20000);setTimeout(remPlan,2500);wxFetch();setTimeout(profRun,30000);setTimeout(resumeDM,800);setTimeout(()=>{try{locTick()}catch(e){}},1200);for(const[id,c]of Object.entries(S.convs)){let ch=false;for(const m of c.msgs){if(m.f!=='me'&&!m.pay&&!m.gift&&m.t&&!CARD_RE.test(m.t)){const t2=narr(m.t);if(t2!==m.t&&CARD_RE.test(t2))m.t=t2}if(m.f==='me'||m.pay||m.gift||!m.t||!CARD_RE.test(m.t))continue;const p=payLine(m.t),g=!p&&giftLine(m.t);if(!p&&!g)continue;const sg=cardSeg(m.t);m.t=[sg.pre,sg.post].filter(Boolean).join(' ');if(p)m.pay={...p,st:'wait'};else m.gift={...g,st:'wait'};ch=true}if(ch)save('convs',id)}for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>m.f==='me'||m.pay||m.gift||m.img||m.gone||m.stk||!LAB_ONLY.test(m.t||''));if(c.msgs.length!==n0)save('convs',id)}if(!REM_ON)for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>!((m.rem||m.remFail)&&!m.t));if(c.msgs.length!==n0)save('convs',id)}
+  setTimeout(()=>{proCheck();planPush();setTimeout(autoPost,4000);setTimeout(careRun,2500)},1500);setInterval(()=>{try{callPlan()}catch(e){}},60e3);setInterval(()=>{try{callTick()}catch(e){}},5e3);setInterval(()=>{try{locTick()}catch(e){}deliverDue();remPlan();proCheck();planPush();autoPost();careRun();specialPlan();peekRun();diaryRun();schedRun();memRun();wxFetch();profRun()},60e3);setTimeout(schedRun,12000);setTimeout(diaryRun,9000);setTimeout(specialPlan,6000);setTimeout(memRun,20000);setTimeout(remPlan,2500);wxFetch();setTimeout(profRun,30000);setTimeout(resumeDM,800);setTimeout(()=>{try{locTick()}catch(e){}},1200);setTimeout(()=>{callBoot();callTick()},900);setTimeout(()=>{try{callPlan()}catch(e){}},15e3);for(const[id,c]of Object.entries(S.convs)){let ch=false;for(const m of c.msgs){if(m.f!=='me'&&!m.pay&&!m.gift&&m.t&&!CARD_RE.test(m.t)){const t2=narr(m.t);if(t2!==m.t&&CARD_RE.test(t2))m.t=t2}if(m.f==='me'||m.pay||m.gift||!m.t||!CARD_RE.test(m.t))continue;const p=payLine(m.t),g=!p&&giftLine(m.t);if(!p&&!g)continue;const sg=cardSeg(m.t);m.t=[sg.pre,sg.post].filter(Boolean).join(' ');if(p)m.pay={...p,st:'wait'};else m.gift={...g,st:'wait'};ch=true}if(ch)save('convs',id)}for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>m.f==='me'||m.pay||m.gift||m.img||m.gone||m.stk||!LAB_ONLY.test(m.t||''));if(c.msgs.length!==n0)save('convs',id)}if(!REM_ON)for(const[id,c]of Object.entries(S.convs)){const n0=c.msgs.length;c.msgs=c.msgs.filter(m=>!((m.rem||m.remFail)&&!m.t));if(c.msgs.length!==n0)save('convs',id)}
   if(S.profile.todos)S.profile.todos=S.profile.todos.filter(t=>!t.done||Date.now()-t.done<60*864e5);
   if(!S.profile.since){S.profile.since=Date.now();save('profile','p')}if(!S.profile.rdMig){for(const[id,c]of Object.entries(S.convs))if(c.type==='dm'){const un=c.unread||0;c.msgs.forEach((m,i)=>{if(m.f!=='me'&&!m.rd&&i<c.msgs.length-un)m.rd=m.ts});save('convs',id)}S.profile.rdMig=1;save('profile','p')}setInterval(()=>{if(document.visibilityState==='visible')deliverComments()},10e3);deliverComments();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){deliverDue();resumeDM();render();deliverComments();proCheck();planPush();setTimeout(autoPost,3000);setTimeout(careRun,2000)}else{if(saveT)flush();syncPush()}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){deliverDue();resumeDM();render();try{callTick()}catch(e){}deliverComments();proCheck();planPush();setTimeout(autoPost,3000);setTimeout(careRun,2000)}else{if(saveT)flush();syncPush()}});
 }
 
 /* ---------- helpers ---------- */
@@ -421,7 +479,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 function ensureDM(cid){const id='dm_'+cid;if(!S.convs[id]){S.convs[id]={type:'dm',members:[cid],msgs:[],ts:Date.now()};save('convs',id)}return id}
 function push(cv,f,t,img){const c=S.convs[cv];c.msgs.push(img?{f,t:t||'',img,ts:Date.now()}:{f,t,ts:Date.now()});{const withImg=c.msgs.filter(m=>m.img);if(withImg.length>24)withImg.slice(0,withImg.length-24).forEach(m=>{m.img='';m.gone=1})}if(c.msgs.length>300)c.msgs=c.msgs.slice(-300);c.ts=Date.now();
   if(f!=='me'&&!(V.sub?.k==='conv'&&V.sub.id===cv&&document.visibilityState==='visible'))c.unread=(c.unread||0)+1}
-const qSnip=m=>(m.t||(m.stk?'[貼圖]':(m.img||m.gone)?'[照片]':m.pay?'[轉帳] '+m.pay.amt:m.gift?'[禮物] '+m.gift.n:'')).slice(0,60);
+const qSnip=m=>(m.t||(m.call?'[語音通話]':m.stk?'[貼圖]':(m.img||m.gone)?'[照片]':m.pay?'[轉帳] '+m.pay.amt:m.gift?'[禮物] '+m.gift.n:'')).slice(0,60);
 function takeQuote(cv){const q=V.quote;if(!q||q.cv!==cv)return null;V.quote=null;const m=S.convs[cv]&&S.convs[cv].msgs[q.i];return m?{f:m.f,t:qSnip(m)}:null}
 const GIFT_CATS=[['daily','☕ 日常'],['love','💗 浪漫'],['brand','👜 名牌'],['big','✈️ 大禮'],['fun','🤡 好笑的']];
 const GIFTS=[
@@ -561,7 +619,7 @@ async function readFile(f){
   return decodeText(await f.arrayBuffer()).trim();
 }
 const cnt=(v,m)=>`${(v||'').length.toLocaleString()} / ${m.toLocaleString()} 字`;
-function hist(cv,n=24){return cv.msgs.slice(-n).map(m=>`${chName(m.f)}：${m.q?`（回覆${m.q.f==='me'?meName():chName(m.q.f)}說的「${m.q.t}」）`:''}${m.t||''}${m.img||m.gone?'（傳了一張照片）':''}${m.stk?`（傳了貼圖「${(stkById(m.stk)||{name:'貼圖'}).name}」）`:''}${m.rem?`（${chName(m.f)}設好了提醒：${remWhen(m.rem)} ${m.rem.what}）`:''}${m.remFail?'（剛剛的提醒沒有設定成功）':''}${m.card?`（寄了一張「${cardTitle(m.card)}」卡片，上面寫：${m.card.txt.replace(/\n/g,' ')}${m.card.st==='ok'?`。${meName()}已經收下打開了`:`。${meName()}還沒打開`}）`:''}${m.pay?`（轉帳 ${m.pay.amt} 元${m.f==='me'?'給'+chName(cv.members[0]):'給'+meName()}${m.pay.note?'，備註：'+m.pay.note:''}${m.f!=='me'&&m.pay.st==='got'?'，'+meName()+'已收下':''}）`:''}${m.gift?`（送了禮物：${m.gift.e} ${m.gift.n}${m.gift.p?`（價值 ${money(m.gift.p)}）`:''}${m.gift.note?'，附上一句「'+m.gift.note+'」':''}${m.f!=='me'&&m.gift.st==='got'?'，'+meName()+'已收下':''}）`:''}`).join('\n')||'（還沒有對話）'}
+function hist(cv,n=24){return cv.msgs.slice(-n).map(m=>`${chName(m.f)}：${m.q?`（回覆${m.q.f==='me'?meName():chName(m.q.f)}說的「${m.q.t}」）`:''}${m.t||''}${m.img||m.gone?'（傳了一張照片）':''}${m.stk?`（傳了貼圖「${(stkById(m.stk)||{name:'貼圖'}).name}」）`:''}${m.rem?`（${chName(m.f)}設好了提醒：${remWhen(m.rem)} ${m.rem.what}）`:''}${m.remFail?'（剛剛的提醒沒有設定成功）':''}${m.card?`（寄了一張「${cardTitle(m.card)}」卡片，上面寫：${m.card.txt.replace(/\n/g,' ')}${m.card.st==='ok'?`。${meName()}已經收下打開了`:`。${meName()}還沒打開`}）`:''}${m.pay?`（轉帳 ${m.pay.amt} 元${m.f==='me'?'給'+chName(cv.members[0]):'給'+meName()}${m.pay.note?'，備註：'+m.pay.note:''}${m.f!=='me'&&m.pay.st==='got'?'，'+meName()+'已收下':''}）`:''}${m.call?callHist(m):''}${m.gift?`（送了禮物：${m.gift.e} ${m.gift.n}${m.gift.p?`（價值 ${money(m.gift.p)}）`:''}${m.gift.note?'，附上一句「'+m.gift.note+'」':''}${m.f!=='me'&&m.gift.st==='got'?'，'+meName()+'已收下':''}）`:''}`).join('\n')||'（還沒有對話）'}
 async function testModel(v,prev,sel){AI.model=v;noAIUntil=0;toast('正在測試這個模型…');if(sel)sel.disabled=true;
   let r,err='';try{r=await fetch(GAPI+'models/'+encodeURIComponent(v)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':AI.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'只回覆 OK'}]}]})})}catch(e){err='連不上 Gemini，檢查一下網路'}
   if(!err&&!r.ok){const st=r.status;let msg='';try{msg=(await r.json()).error?.message||''}catch(e){}
@@ -700,7 +758,7 @@ async function genPro(cid,at){
   const t=await ask(prompt,null,true);return oneCard(lines(t,[ch.name]).map(l=>cleanLine(l.t)).filter(Boolean)).slice(0,nP);
 }
 /* 從聊天室打開的頁面，按返回會回到那個聊天室 */
-const fromConv=()=>V.sub&&V.sub.k==='conv'?{k:'conv',id:V.sub.id}:null;
+const fromConv=()=>V.sub&&V.sub.k==='conv'?{k:'conv',id:V.sub.id}:V.sub&&V.sub.k==='loc'?{k:'loc',id:V.sub.id,from:V.sub.from||null}:null;
 /* ---------- 陪伴畫面（觸摸） ---------- */
 const TPARTS=[
   {k:'head',l:'🤚 摸頭',act:'摸了摸你的頭',fx:'pat',e:['💗','✨']},{k:'cheek',l:'🤏 捏臉',act:'捏了捏你的臉',fx:'squish',e:['💢','💗']},
@@ -1006,7 +1064,8 @@ async function syncPush(force){if(pushOn())writePushAv();
   if(!PUSH.on||!PUSH.sub||!PUSH.url)return;
   const now=Date.now();const items=(S.pushq||[]).filter(x=>x.at>now&&S.chars[x.cid]).map(x=>({at:x.at,title:chName(x.cid),body:pushBody(x),tag:`av:${x.cid}:${x.id}`,url:'./'}));
   for(const[pid,p]of Object.entries(S.posts))for(const x of(p.pend||[]))if(x.at>now+60e3&&S.chars[x.f]&&(p.a==='me'||x.to==='me'))items.push({at:x.at,title:`${chName(x.f)} 回覆了你`,body:x.t.slice(0,180),tag:`av:${x.f}:c`+pid.slice(-6)+Math.round(x.at/1000)%100000,url:'./'});
-  items.sort((a,b)=>a.at-b.at);items.splice(12);
+  const calls=callOn()?callQ().filter(x=>x.at>now-60e3&&S.chars[x.cid]).sort((a,b)=>a.at-b.at).slice(0,4).map(x=>({at:Math.max(x.at,now+5e3),title:chName(x.cid),body:'來電中…',tag:`av:${x.cid}:call:${x.id}`,url:`./?call=${x.id}`})):[];
+  items.sort((a,b)=>a.at-b.at);items.splice(12-calls.length);items.push(...calls);items.sort((a,b)=>a.at-b.at);
   const key=JSON.stringify(items.map(x=>[x.at,x.tag,x.body]));
   if(!force&&lastSync){try{const prev=JSON.parse(lastSync).filter(x=>x[0]>now);if(JSON.stringify(prev)===key)return}catch(e){}}
   const body=JSON.stringify({sub:PUSH.sub,items});
@@ -1191,7 +1250,7 @@ function vChats(){
   const list=Object.entries(S.convs).filter(([,c])=>c.members.some(m=>S.chars[m])).sort((a,b)=>(careSet.has(b[0]))-(careSet.has(a[0]))||b[1].ts-a[1].ts);
   return h+list.map(([id,c])=>{const last=c.msgs[c.msgs.length-1];
     const pic=c.type==='dm'?av(c.members[0]):`<div class="stackav">${av(c.members[0])}${av(c.members[1]||c.members[0])}</div>`;
-    const prev=busy[id]?'正在輸入…':careSet.has(id)?'有一則新訊息':last?(c.type==='group'&&last.f!=='me'?chName(last.f)+'：':'')+(last.t||((last.img||last.gone)?'[照片]':last.remFail?'[提醒沒設成功]':last.card?`[${cardTitle(last.card)}卡片]`:last.stk?'[貼圖]':last.pay?'[轉帳] '+money(last.pay.amt):last.gift?'[禮物] '+last.gift.e+' '+last.gift.n:'')):'開始聊天吧';
+    const prev=busy[id]?'正在輸入…':careSet.has(id)?'有一則新訊息':last?(c.type==='group'&&last.f!=='me'?chName(last.f)+'：':'')+(last.t||((last.img||last.gone)?'[照片]':last.remFail?'[提醒沒設成功]':last.card?`[${cardTitle(last.card)}卡片]`:last.call?(last.call.st==='done'?'[語音通話]':last.call.dir==='in'&&last.f!=='me'?(last.call.st==='dec'?'[已拒接來電]':'[未接來電]'):'[未接通]'):last.stk?'[貼圖]':last.pay?'[轉帳] '+money(last.pay.amt):last.gift?'[禮物] '+last.gift.e+' '+last.gift.n:'')):'開始聊天吧';
     const un=(c.unread||0)+(careSet.has(id)?1:0);return`<button class="row ${un?'unread':''}" data-act="openConv" data-id="${id}">${pic}<span class="t"><b>${esc(convTitle(c))}${c.type==='group'?` <small style="color:var(--mut);font-weight:400">${c.peek?'👀':`(${c.members.length+1})`}</small>`:''}</b><span class="p">${esc(prev)}</span></span><span class="r">${last?`<time>${fmtT(last.ts)}</time>`:''}${(c.unread||0)+(careSet.has(id)?1:0)?`<span class="pill">${(c.unread||0)+(careSet.has(id)?1:0)}</span>`:''}</span></button>`}).join('');
 }
 const dur=ms=>ms>=864e5?Math.round(ms/864e5)+' 天':ms>=36e5?Math.round(ms/36e5)+' 小時':Math.max(1,Math.round(ms/60e3))+' 分鐘';
@@ -1206,14 +1265,14 @@ function vConv(id){
   const c=S.convs[id];if(!c)return vChats();
   if(c.type==='dm'&&document.visibilityState==='visible'){const nw=Date.now();let ch=false;for(let i=c.msgs.length-1;i>=0&&i>=c.msgs.length-60;i--){const m=c.msgs[i];if(m.f==='me')continue;if(m.rd)break;if(m.ts<=nw){m.rd=nw;ch=true}}if(ch)save('convs',id)}
   const nowS=c.type==='dm'&&schedAt(S.chars[c.members[0]],Date.now());
-  let h=subHead(esc(convTitle(c))+(c.type==='group'?`<small>${c.peek?'👀 偷看中':c.members.length+1+' 人'}</small>`:nowS?`<small data-act="openSched" data-id="${c.members[0]}" style="cursor:pointer">${esc(schedIcon(nowS.cur))} ${esc(nowS.cur.a)}</small>`:c.type==='dm'&&S.chars[c.members[0]]&&S.chars[c.members[0]].bio?`<small>${esc(S.chars[c.members[0]].bio)}</small>`:''),`${TOUCH_ON&&c.type==='dm'&&S.chars[c.members[0]]?`<button class="icon" data-act="openTouch" data-id="${c.members[0]}" aria-label="陪伴" style="font-size:20px">🫶</button>`:''}<button class="icon" data-act="convMenu" aria-label="聊天室設定">${ic('more')}</button>`);
+  let h=subHead(esc(convTitle(c))+(c.type==='group'?`<small>${c.peek?'👀 偷看中':c.members.length+1+' 人'}</small>`:nowS?`<small data-act="openSched" data-id="${c.members[0]}" style="cursor:pointer">${esc(schedIcon(nowS.cur))} ${esc(nowS.cur.a)}</small>`:c.type==='dm'&&S.chars[c.members[0]]&&S.chars[c.members[0]].bio?`<small>${esc(S.chars[c.members[0]].bio)}</small>`:''),`${TOUCH_ON&&c.type==='dm'&&S.chars[c.members[0]]?`<button class="icon" data-act="openTouch" data-id="${c.members[0]}" aria-label="陪伴" style="font-size:20px">🫶</button>`:''}${c.type==='dm'&&S.chars[c.members[0]]?`<button class="icon" data-act="callDial" data-id="${c.members[0]}" aria-label="打電話" title="打電話" style="font-size:18px">📞</button>`:''}<button class="icon" data-act="convMenu" aria-label="聊天室設定">${ic('more')}</button>`);
   if(V.convMenu===id)h+=`<div class="pick"><p class="q" style="font-style:normal">${esc(convTitle(c))}${c.type==='dm'&&S.chars[c.members[0]]&&S.chars[c.members[0]].bio?`<br><small style="color:var(--mut,#888)">${esc(S.chars[c.members[0]].bio)}</small>`:''}</p><div class="btns">${c.type==='dm'&&schedEnabled(S.chars[c.members[0]])?`<button class="btn sm ghost" data-act="openLoc" data-id="${c.members[0]}">📍 他現在在哪</button><button class="btn sm ghost" data-act="openSched" data-id="${c.members[0]}">🗓️ 他今天的行程</button>`:''}${c.type==='dm'?`<button class="btn sm ghost" data-act="openSpend" data-id="${c.members[0]}">💳 他的消費紀錄</button>${REM_ON?`<button class="btn sm ghost" data-act="remList">⏰ 提醒（${rems().filter(r=>r.cid===c.members[0]&&!r.off&&!r.done).length}）</button>`:''}`:''}<button class="btn sm ghost" data-act="clearConv">清空聊天紀錄</button>${c.type==='group'?'<button class="btn sm" data-act="delConv" style="background:var(--acc);color:#fff">刪除群組</button>':''}<button class="btn sm ghost" data-act="convMenuNo">取消</button></div>${c.type==='dm'&&V.remList?(()=>{const L=rems().filter(r=>r.cid===c.members[0]&&!r.off&&!r.done);return`<div style="margin-top:12px">${L.length?L.map(r=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span style="flex:1">⏰ <b>${esc(remWhen(r))}</b> ${esc(r.what)}</span><button class="btn sm ghost" data-act="remDel" data-id="${r.id}">取消</button></div>`).join(''):`<p class="note" style="margin:0">還沒有提醒。在聊天裡跟${esc(chName(c.members[0]))}說「明天 9 點提醒我吃藥」或「每天 11 點叫我睡覺」就可以。</p>`}</div>`})():''}${c.type==='dm'?'<p class="note" style="margin:10px 0 0">私訊聊天室會一直保留，想完全移除可以到「角色」刪除角色。</p>':''}</div>`;
   let out='',prevF=null,prevDay='';
   const lastMe=c.msgs.map(m=>m.f).lastIndexOf('me'),replied=c.msgs.slice(lastMe+1).length>0;
   c.msgs.forEach((m,i)=>{const day=new Date(m.ts).toDateString();if(day!==prevDay){out+=`<div class="daysep">${new Date(m.ts).getMonth()+1}月${new Date(m.ts).getDate()}日</div>`;prevDay=day;prevF=null}
     const me=m.f==='me',cont=prevF===m.f;prevF=m.f;
-    const meta=`<div class="meta">${me?(c.type==='dm'?(isRead(c,m,i)?'已讀<br>':'<span class="unr">未讀</span><br>'):(i===lastMe&&replied?'已讀<br>':'')):''}${fmtT(m.ts)}</div>`;
-    out+=`<div class="m ${me?'me':''} ${cont?'cont':''}">${me?'':av(m.f,'s')}<div class="col">${me?'':`<div class="who">${esc(chName(m.f))}</div>`}${m.q?`<div class="qt"><b>${esc(m.q.f==='me'?meName():chName(m.q.f))}</b>${esc(m.q.t)}</div>`:''}${m.stk?stkHTML(m.stk):''}${m.pay||m.gift?payHTML(m,id,i):''}${REM_ON&&m.rem?remHTML(m):''}${REM_ON&&m.remFail?remFailHTML():''}${m.card?cardHTML(m,id,i):''}${m.img&&IMG.test(m.img)?`<img class="mimg" src="${m.img}" alt="照片" data-act="zoom" loading="lazy">`:m.gone?'<div class="gone">照片已過期</div>':''}${m.t?`<div class="bb ${V.pick&&V.pick.cv===id&&V.pick.i===i?'on':''}" data-act="pickMsg" data-id="${i}">${esc(m.t)}</div>`:''}</div>${meta}</div>`});
+    const meta=`<div class="meta">${me&&!m.call?(c.type==='dm'?(isRead(c,m,i)?'已讀<br>':'<span class="unr">未讀</span><br>'):(i===lastMe&&replied?'已讀<br>':'')):''}${fmtT(m.ts)}</div>`;
+    out+=`<div class="m ${me?'me':''} ${cont?'cont':''}">${me?'':av(m.f,'s')}<div class="col">${me?'':`<div class="who">${esc(chName(m.f))}</div>`}${m.q?`<div class="qt"><b>${esc(m.q.f==='me'?meName():chName(m.q.f))}</b>${esc(m.q.t)}</div>`:''}${m.stk?stkHTML(m.stk):''}${m.pay||m.gift?payHTML(m,id,i):''}${REM_ON&&m.rem?remHTML(m):''}${REM_ON&&m.remFail?remFailHTML():''}${m.card?cardHTML(m,id,i):''}${m.call?callHTML(m,id,i):''}${m.img&&IMG.test(m.img)?`<img class="mimg" src="${m.img}" alt="照片" data-act="zoom" loading="lazy">`:m.gone?'<div class="gone">照片已過期</div>':''}${m.t?`<div class="bb ${V.pick&&V.pick.cv===id&&V.pick.i===i?'on':''}" data-act="pickMsg" data-id="${i}">${esc(m.t)}</div>`:''}</div>${meta}</div>`});
   if(busy[id])out+=`<div class="m typing">${av(busy[id][0],'s')}<div class="col"><div class="bb"><i></i><i></i><i></i></div></div></div>`;
   if(!c.msgs.length&&!busy[id])out+=`<div class="daysep">傳第一則訊息，或按 ✦ 讓對方先開口</div>`;
   const k='in-'+id;
@@ -1551,8 +1610,159 @@ function vLoc(id){const c=S.chars[id];if(!c)return vChars();let h=subHead(`${esc
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length&&Object.keys(T).length>=2)h+=`<div class="sec"><h2>這 ${Math.min(30,Object.keys(T).length)} 天常去的地方</h2>${top.map(([p,n])=>`<div class="locrow"><span>${locIcon(id,p)}</span><b>${esc(p)}</b><small>${n} 天</small></div>`).join('')}</div>`;
   {const g=worldGuess(c);if(!c.world&&g!=='modern')h+=`<p class="note" style="padding:12px 20px 0">💡 ${esc(c.name)}看起來是「${WORLD_N[g]}」的角色？到角色設定把「世界觀」換成${WORLD_N[g]}，地圖和交通方式就會變成${WORLD_N[g]}的樣子。</p>`}
-  h+=`<div class="btns" style="padding:16px 20px"><button class="btn sm ghost" data-act="editChar" data-id="${id}">⚙️ 角色設定</button><button class="btn sm ghost" data-act="openSched" data-id="${id}">🗓️ 完整行程</button></div><p class="note" style="padding:0 20px 24px">這不是真的 GPS，是依照${esc(c.name)}每天的行程推算的位置；地圖是示意圖，不是真實地圖。聊天時臨時改的計畫，定位不會跟著變。</p>`;
+  h+=`<div class="btns" style="padding:16px 20px"><button class="btn sm ghost" data-act="openSched" data-id="${id}">🗓️ 完整行程</button><button class="btn sm ghost" data-act="openSpend" data-id="${id}">💳 消費紀錄</button>${c.diary!==false?`<button class="btn sm ghost" data-act="openDiary" data-id="${id}">📔 日記</button>`:''}<button class="btn sm ghost" data-act="editChar" data-id="${id}">⚙️ 角色設定</button></div><p class="note" style="padding:0 20px 24px">這不是真的 GPS，是依照${esc(c.name)}每天的行程推算的位置；地圖是示意圖，不是真實地圖。聊天時臨時改的計畫，定位不會跟著變。</p>`;
   return h}
+
+/* ---------- 來電／打電話（字幕通話） ---------- */
+const CALL_WIN=8*60e3;            // 預定時間後 8 分鐘內點開都還在響（通知小幫手最多晚 5 分鐘）
+const CALL_RING=40e3;             // 響 40 秒沒接就是未接
+const CALL_GAP={often:1,some:2.5,rare:6};   // 平均幾天打一次
+const CALL_FREQ_L=[['auto','依人設決定'],['often','常常（大約每天）'],['some','偶爾（兩三天一次）'],['rare','很少（大約一週一次）'],['off','不打電話']];
+const CALL_BUSY=/睡|開會|會議|董事會|上課|考試|手術|上朝|朝堂|議事|面試|簽約|談判|訓練|巡邏|戰鬥|任務|演出|拍攝|錄音|直播|比賽/;
+const callOn=()=>S.profile.callOn!==false;
+const callQ=()=>S.callq||(S.callq=[]);
+function callFreq(c){const v=c.callFreq||'auto';return v==='auto'?(c.autoCall||'some'):v}
+/* 依人設決定：每個角色只問一次 AI（人設改了才重問） */
+const callInferBusy={};
+async function callInfer(cid){const c=S.chars[cid];if(!c||(c.callFreq||'auto')!=='auto'||callInferBusy[cid]||!aiReady()||Date.now()<noAIUntil)return;const sg=autoSig(c);if(c.autoCall&&c.autoCallSig===sg)return;
+  callInferBusy[cid]=1;try{const t=await ask(`根據下面這個角色的人設，判斷他喜不喜歡主動打電話（語音通話）給「${meName()}」。\n\n${persona(c,true).slice(0,4000)}\n\n只回答一行，不要解釋：\n電話：often（很愛打、幾乎每天都想聽到她的聲音）／some（偶爾會打）／rare（很少打、比較習慣打字）其中一個`,null,true);
+    const v=(t.match(/電話[:：]\s*(often|some|rare)/i)||t.match(/\b(often|some|rare)\b/i)||[])[1];const cc=S.chars[cid];if(cc&&v){cc.autoCall=v.toLowerCase();cc.autoCallSig=sg;save('chars',cid);if(V.sub&&V.sub.k==='char')render()}}catch(e){}finally{delete callInferBusy[cid]}}
+/* 他那時候在忙嗎（照行程） */
+function callBusyAt(c,ts){const r=schedAt(c,ts);return r&&r.cur&&CALL_BUSY.test(r.cur.a)?r.cur.a:''}
+/* 挑一個他有空、你也不在安靜時段的時間 */
+function callPickTime(c,t0){let t=t0;for(let i=0;i<10;i++){t=skipQuiet(t);if(!callBusyAt(c,t)&&!callQ().some(x=>Math.abs(x.at-t)<45*60e3))return t;t+=(30+Math.random()*40)*60e3}return null}
+/* 寫好開場白（和沒接時要傳的訊息） */
+async function callGen(cid,at,kind,why){const ch=S.chars[cid],c=S.convs[ensureDM(cid)];const d=new Date(at),act=(schedAt(ch,at)||{}).cur;
+  const sit=kind==='back'?`${meName()}剛剛打電話給你，你${why?'在'+why+'，':''}沒接到，現在你回撥給她。`:kind==='out'?`${meName()}打電話給你，你接起來了。`:`你想聽聽${meName()}的聲音，主動打電話（語音通話）給她，她接起來了。`;
+  const prompt=`你正在扮演一個角色。你和「${meName()}」平常用類似 LINE 的聊天軟體傳訊息，現在是用它講語音電話。\n\n${persona(ch,true)}\n\n現在是星期${WD[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}（${meName()}那邊的時間）。${dayCtx(cid,at)}${schedCtx(cid,at)}${act?`你這時候在：${act.a}。`:''}\n${sit}\n\n最近的私訊：\n${hist(c,14)}\n\n請照下面的格式回答，不要加其他東西：\n開場：\n（電話接通後你先說的話，1～3 句，每句一行。是講電話的口語，可以有「喂」、語氣詞，符合你的個性和那個時間點；不要寫動作、表情或括號旁白，不要用 emoji）${kind==='out'?'':`\n未接：\n（如果${meName()}沒接電話，你之後傳給她的一則私訊，1 句，符合你的個性）`}\n\n${RULE(pov(cid))}\n電話裡不能傳貼圖、照片、轉帳或禮物，不要寫任何【】代碼。`;
+  const t=await ask(prompt,null,true);if(!t)return null;
+  const part=(k)=>{const m=t.split(/^\s*(開場|未接)\s*[:：]\s*$/m);const i=m.indexOf(k);return i>=0?m[i+1]||'':''};
+  let open=part('開場'),miss=part('未接');if(!open&&!miss)open=t;
+  const cl=x=>lines(x,[ch.name]).map(l=>callClean(l.t)).filter(Boolean);
+  return{open:cl(open).slice(0,3),miss:cl(miss).slice(0,1)}}
+function callClean(t){t=String(t||'').replace(/【[^】]*】/g,'').replace(/^[（(][^）)]*[）)]$/,'').replace(/^開場[:：]|^未接[:：]/,'').trim();return t.length?t.slice(0,120):''}
+/* 排下一通來電：一次最多寫一通（1 次 AI） */
+let callPlanBusy=false;
+async function callPlan(){if(!callOn()||callPlanBusy||!aiReady()||Date.now()<noAIUntil)return;const now=Date.now(),push=pushOn();
+  if(!push&&document.visibilityState!=='visible')return;
+  const today0=new Date();today0.setHours(0,0,0,0);
+  const todayN=callQ().filter(x=>x.at>=today0.getTime()).length+(S.profile.callLog||[]).filter(t=>t>=today0.getTime()).length;
+  const ids=Object.keys(S.chars).filter(id=>{const c=S.chars[id];return callFreq(c)!=='off'&&c.pro!==false&&!callQ().some(x=>x.cid===id)});
+  for(const id of ids){const c=S.chars[id];if((c.callFreq||'auto')==='auto'&&!c.autoCall){callInfer(id);continue}
+    const gap=(CALL_GAP[callFreq(c)]||2.5)*(lowQuota()?1.6:1)*864e5;
+    if(!c.nextCallAt){c.nextCallAt=Math.max(now,(c.lastCall||c.created||now))+gap*(0.6+Math.random()*0.8);save('chars',id)}}
+  const due=ids.filter(id=>S.chars[id].nextCallAt&&S.chars[id].nextCallAt<=now+(push?36*36e5:0)).sort((a,b)=>S.chars[a].nextCallAt-S.chars[b].nextCallAt);
+  if(!due.length||todayN>=3)return;
+  const id=due[0],c=S.chars[id];let at=Math.max(c.nextCallAt,now+(push?3:1.5)*60e3);if(!push)at=now+(1.5+Math.random()*4)*60e3;
+  at=callPickTime(c,at);if(!at||(!push&&at>now+20*60e3)){c.nextCallAt=now+(2+Math.random()*3)*36e5;save('chars',id);return}
+  callPlanBusy=true;try{ensureDM(id);const g=await callGen(id,at,'in');if(!g||!g.open.length)return;
+    const cid=nid();callQ().push({id:cid,cid:id,at,open:g.open,kind:'in'});
+    if(g.miss.length){(S.pushq||(S.pushq=[])).push({id:nid(),cid:id,at:at+CALL_WIN+(1+Math.random()*6)*60e3,t:g.miss,rp:1,cm:cid})}
+    c.nextCallAt=0;save();syncPush()}catch(e){}finally{callPlanBusy=false}}
+/* 回撥：你打給他沒接，他晚點打回來 */
+async function callBack(id,why){const c=S.chars[id];if(!c||!aiReady())return;const now=Date.now();
+  const r=schedAt(c,now);let at=now+(15+Math.random()*30)*60e3;if(r&&r.next){const nx=new Date();const[h,m]=r.next.t.split(':').map(Number);nx.setHours(h,m,0,0);if(nx.getTime()>now+5*60e3&&nx.getTime()<now+3*36e5)at=nx.getTime()+(2+Math.random()*8)*60e3}
+  if(!pushOn())at=Math.min(at,now+(3+Math.random()*4)*60e3);
+  at=skipQuiet(at);try{const g=await callGen(id,at,'back',why);if(!g||!g.open.length)return;const k=nid();callQ().push({id:k,cid:id,at,open:g.open,kind:'back'});
+    if(g.miss.length)(S.pushq||(S.pushq=[])).push({id:nid(),cid:id,at:at+CALL_WIN+(1+Math.random()*6)*60e3,t:g.miss,rp:1,cm:k});save();syncPush()}catch(e){}}
+/* 通話紀錄寫進私訊 */
+function callRec(cid,call,ts){const cv=ensureDM(cid),f=call.dir==='out'?'me':cid,u0=S.convs[cv].unread||0;push(cv,f,'');const c=S.convs[cv],m=c.msgs[c.msgs.length-1];m.call=call;m.ts=ts||Date.now();
+  if(!(call.dir==='in'&&call.st==='miss'))c.unread=u0;
+  c.msgs.sort((a,b)=>a.ts-b.ts);c.ts=Math.max(c.ts||0,m.ts);save('convs',cv)}
+const durTxt=s=>`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+function callHist(m){const x=m.call,c=m.f==='me'?null:m.f;if(!x)return'';const other=m.f==='me'?'對方':meName();
+  if(x.st==='done')return`（講了 ${Math.max(1,Math.round(x.dur/60))} 分鐘語音電話，內容：${(x.lines||[]).map(l=>`${l.f==='me'?meName():chName(l.f)}：${l.t}`).join('／').slice(0,700)}）`;
+  if(x.dir==='in')return x.st==='dec'?`（打電話給${meName()}，被她拒接了）`:`（打電話給${meName()}，她沒接）`;
+  return`（${meName()}打電話過來，你沒接到）`}
+function callHTML(m,cv,i){const x=m.call,me=m.f==='me';let ic='📞',t,sub='';
+  if(x.st==='done'){t='語音通話';sub=durTxt(x.dur||0)}
+  else if(x.dir==='in'){t=x.st==='dec'?'你拒接了來電':'未接來電';ic=x.st==='dec'?'📵':'📞'}
+  else t='對方未接聽';
+  const miss=x.st!=='done';const open=V.callOpen===cv+':'+i;
+  return`<div class="callb ${miss?'miss':''}"><div class="cbh" ${x.st==='done'?`data-act="callShow" data-id="${i}"`:`data-act="callDial" data-id="${S.convs[cv].members[0]}"`}><span class="cbi">${ic}</span><span><b>${t}</b><small>${sub?sub+'・':''}${x.st==='done'?(open?'收起內容':'看通話內容'):'點一下回撥'}</small></span></div>${open&&x.lines?`<div class="cbl">${x.lines.map(l=>`<p><b>${esc(l.f==='me'?meName():chName(l.f))}</b>${esc(l.t)}</p>`).join('')}</div>`:''}</div>`}
+/* ---------- 通話畫面（放在 body，不會被畫面重畫影響） ---------- */
+let CALL=null,callAud=null,callRingT=null,callVibT=null,callTickT=null;
+function callTone(kind){callToneStop();try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=callAud||(callAud=new A());if(ac.state==='suspended')ac.resume().catch(()=>{});
+  const beep=(f,t0,d,v=.08)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.02);g.gain.setValueAtTime(v,t0+d-.05);g.gain.linearRampToValueAtTime(0,t0+d);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+.05)};
+  const loop=()=>{const t=ac.currentTime+.05;if(kind==='ring'){[[784,0],[659,.18],[784,.36],[988,.54],[784,.9],[659,1.08],[784,1.26],[988,1.44]].forEach(([f,o])=>beep(f,t+o,.16,.07))}else beep(425,t,1,.05)};
+  loop();callRingT=setInterval(loop,kind==='ring'?3000:3000)}catch(e){}
+  if(kind==='ring'&&navigator.vibrate){const v=()=>{try{navigator.vibrate([500,250,500])}catch(e){}};v();callVibT=setInterval(v,3000)}}
+function callToneStop(){clearInterval(callRingT);clearInterval(callVibT);callRingT=callVibT=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+function callEl(){let el=document.getElementById('callv');if(!el){el=document.createElement('div');el.id='callv';document.body.appendChild(el);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;if(k==='ans')callAnswer();else if(k==='dec')callDecline();else if(k==='end')callEnd(true);else if(k==='send')callSend();else if(k==='close')callClose()});
+  el.addEventListener('keydown',e=>{if(e.target.id==='call-in'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();callSend()}})}return el}
+function callDraw(){const el=callEl();if(!CALL){el.className='';el.innerHTML='';document.body.classList.remove('incall');return}
+  const c=S.chars[CALL.cid]||{},col=c.color||'#ff7aa2',img=c.img&&IMG.test(c.img)?`<img src="${c.img}" alt="">`:`<span>${esc((c.name||'?').slice(0,1))}</span>`;
+  document.body.classList.add('incall');el.className='on '+CALL.st;el.style.setProperty('--cc',col);
+  const bg=c.img&&IMG.test(c.img)?`<div class="cbg" style="background-image:url(${c.img})"></div>`:'<div class="cbg"></div>';
+  const st={ring:'來電中…',dial:'撥號中…',conn:'接通中…',talk:'',end:CALL.endTxt||'通話結束'}[CALL.st];
+  const top=`<div class="ctop"><div class="cav ${CALL.st==='ring'||CALL.st==='dial'?'rip':''} ${CALL.speak?'spk':''}">${img}</div><b class="cname">${esc(c.name||'')}</b><span class="cst" id="call-st">${CALL.st==='talk'?durTxt((Date.now()-CALL.t0)/1000):esc(st)}</span><small class="capp">SynDay 語音通話</small></div>`;
+  let mid='',bot='';
+  if(CALL.st==='ring')bot=`<div class="cbtns"><button data-c="dec" class="cbtn red" aria-label="拒接"><span class="ci">📞</span><small>拒接</small></button><button data-c="ans" class="cbtn green shake" aria-label="接聽"><span class="ci">📞</span><small>接聽</small></button></div>`;
+  else if(CALL.st==='dial'||CALL.st==='conn')bot=`<div class="cbtns one"><button data-c="end" class="cbtn red" aria-label="取消"><span class="ci">📞</span><small>取消</small></button></div>`;
+  else if(CALL.st==='talk'){mid=`<div class="cwave ${CALL.speak?'on':''}">${'<i></i>'.repeat(9)}</div><div class="csub" id="call-sub">${CALL.shown.map(l=>`<p class="${l.f==='me'?'me':''}">${esc(l.t)}</p>`).join('')}${CALL.busy&&!CALL.speak?'<p class="dots"><i></i><i></i><i></i></p>':''}</div>`;
+    bot=`<div class="cin"><textarea id="call-in" rows="1" placeholder="說點什麼…" aria-label="說點什麼">${esc(CALL.draft||'')}</textarea><button data-c="send" class="csend" aria-label="說">➤</button></div><div class="cbtns one"><button data-c="end" class="cbtn red" aria-label="掛斷"><span class="ci">📞</span><small>掛斷</small></button></div>`}
+  else bot=`<div class="cbtns one"><button data-c="close" class="cbtn gray"><span class="ci">✕</span><small>關閉</small></button></div>`;
+  const keep=document.getElementById('call-in'),had=keep&&document.activeElement===keep;if(keep)CALL.draft=keep.value;
+  el.innerHTML=bg+`<div class="cwrap">${top}${mid}${bot}</div>`;
+  const sub=document.getElementById('call-sub');if(sub)sub.scrollTop=sub.scrollHeight;
+  if(had){const k=document.getElementById('call-in');if(k){k.focus();k.setSelectionRange(k.value.length,k.value.length)}}}
+/* 來電響起 */
+function callRing(x){if(CALL)return;CALL={id:x.id,cid:x.cid,dir:'in',st:'ring',open:x.open||[],lines:[],shown:[],q:[],ts:x.at,kind:x.kind};
+  S.callq=callQ().filter(y=>y.id!==x.id);save();syncPush();callDraw();callTone('ring');
+  clearTimeout(CALL.rt);CALL.rt=setTimeout(()=>{if(CALL&&CALL.st==='ring'&&CALL.id===x.id)callMiss()},CALL_RING)}
+function callMiss(){const x=CALL;callToneStop();callRec(x.cid,{dir:'in',st:'miss'},x.ts);(S.profile.callLog||(S.profile.callLog=[])).push(x.ts);S.chars[x.cid].lastCall=x.ts;CALL=null;callDraw();save();render()}
+function callDecline(){const x=CALL;if(!x)return;callToneStop();clearTimeout(x.rt);
+  if(x.dir==='in'){callRec(x.cid,{dir:'in',st:'dec'},Date.now());(S.profile.callLog||(S.profile.callLog=[])).push(x.ts);S.chars[x.cid].lastCall=Date.now()}
+  CALL=null;callDraw();save();render()}
+function callAnswer(){const x=CALL;if(!x||x.st!=='ring')return;callToneStop();clearTimeout(x.rt);
+  S.pushq=(S.pushq||[]).filter(y=>y.cm!==x.id);syncPush();(S.profile.callLog||(S.profile.callLog=[])).push(x.ts);S.chars[x.cid].lastCall=Date.now();
+  x.st='talk';x.t0=Date.now();callTimer();callSay(x.open);save()}
+function callTimer(){clearInterval(callTickT);callTickT=setInterval(()=>{if(!CALL||CALL.st!=='talk'){clearInterval(callTickT);return}const s=document.getElementById('call-st');if(s)s.textContent=durTxt((Date.now()-CALL.t0)/1000)},1000)}
+/* 角色說話：字幕一句一句出現 */
+function callSay(ls,hang){const x=CALL;if(!x)return;x.q.push(...ls.map(t=>({f:x.cid,t})));if(hang)x.hang=1;if(!x.speaking)callNext();else callDraw()}
+function callNext(){const x=CALL;if(!x)return;const l=x.q.shift();if(!l){x.speaking=false;x.speak=false;callDraw();if(x.hang){x.hang=0;setTimeout(()=>{if(CALL===x)callEnd(false)},1200)}return}
+  x.speaking=true;x.speak=true;x.lines.push(l);x.shown.push(l);callDraw();setTimeout(()=>{if(CALL===x)callNext()},900+Math.min(4000,l.t.length*120))}
+async function callSend(){const x=CALL;if(!x||x.st!=='talk')return;const k=document.getElementById('call-in'),t=(k&&k.value||'').trim();if(!t||x.busy)return;
+  k.value='';x.draft='';const l={f:'me',t:t.slice(0,300)};x.lines.push(l);x.shown.push(l);x.busy=true;callDraw();
+  let out=null,hang=false;try{out=await callReplyAI(x)}catch(e){}
+  if(CALL!==x)return;x.busy=false;
+  if(!out||!out.length){out=['……喂？剛剛訊號不太好，妳說什麼？'];}
+  if(out.some(t=>/【\s*掛斷\s*】|\[掛斷\]/.test(t)))hang=true;
+  callSay(out.map(t=>callClean(t.replace(/【\s*掛斷\s*】|\[掛斷\]/g,''))).filter(Boolean),hang)}
+async function callReplyAI(x){const ch=S.chars[x.cid],c=S.convs[ensureDM(x.cid)],now=Date.now(),d=new Date(now);
+  const prompt=`你正在扮演一個角色，現在正在和「${meName()}」講語音電話（聽得到彼此的聲音）。\n\n${persona(ch,true)}\n\n現在是星期${WD[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}（${meName()}那邊的時間）。${dayCtx(x.cid,now)}${schedCtx(x.cid,now)}這通電話是${x.dir==='out'?meName()+'打給你的':'你打給'+meName()+'的'}，已經講了 ${Math.max(1,Math.round((now-x.t0)/60e3))} 分鐘。\n\n講電話之前的私訊：\n${hist(c,10)}\n\n電話裡到目前為止的對話：\n${x.lines.map(l=>`${l.f==='me'?meName():ch.name}：${l.t}`).join('\n')}\n\n現在換「${ch.name}」說話。1～3 句，每句一行，是講電話的口語，可以有語氣詞、停頓；要接住${meName()}剛剛說的話。不要寫動作、表情或括號旁白，不要用 emoji、貼圖、照片、轉帳、禮物或任何【】代碼。如果電話該結束了（你要去忙、她說要掛、聊得差不多了），在最後一行只寫【掛斷】。只輸出你說的話，不要加名字。\n\n${RULE(pov(x.cid))}`;
+  const t=await ask(prompt,null,true);if(!t)return null;return lines(t,[ch.name]).map(l=>l.t.trim()).filter(Boolean).slice(0,4)}
+function callEnd(byMe){const x=CALL;if(!x)return;callToneStop();clearTimeout(x.rt);clearTimeout(x.dt);
+  if(x.st==='talk'){const dur=Math.round((Date.now()-x.t0)/1000);callRec(x.cid,{dir:x.dir,st:'done',dur,lines:x.lines.slice(-60)},x.t0);x.st='end';x.endTxt=(byMe?'通話結束':'對方已掛斷')+'・'+durTxt(dur);x.q=[];callDraw();setTimeout(()=>{if(CALL===x)callClose()},1600)}
+  else{CALL=null;callDraw()}
+  save();render()}
+function callClose(){CALL=null;callToneStop();callDraw()}
+/* 你打給他 */
+async function callDial(cid){if(CALL||!S.chars[cid])return;if(!aiReady()){toast('要先設定好 AI 金鑰才能打電話');return}const c=S.chars[cid];
+  CALL={id:nid(),cid,dir:'out',st:'dial',lines:[],shown:[],q:[],ts:Date.now()};callDraw();callTone('dial');
+  const busyA=callBusyAt(c,Date.now()),sleep=/睡/.test(busyA),rs=(c.rSpeed==='auto'?c.autoRS:c.rSpeed)||'mid';
+  const pick=busyA?(sleep?.3:.15):rs==='busy'?.7:.92,ok=Math.random()<pick,wait=(ok?3+Math.random()*7:20+Math.random()*8)*1000;
+  CALL.dt=setTimeout(async()=>{const x=CALL;if(!x||x.cid!==cid||x.st!=='dial')return;
+    if(!ok){callToneStop();callRec(cid,{dir:'out',st:'miss'},x.ts);x.st='end';x.endTxt='對方沒有接聽';callDraw();setTimeout(()=>{if(CALL===x)callClose()},1800);save();render();callBack(cid,busyA);return}
+    callToneStop();x.st='conn';callDraw();let g=null;try{g=await callGen(cid,Date.now(),'out')}catch(e){}
+    if(CALL!==x)return;if(!g||!g.open.length){x.st='end';x.endTxt='電話沒有接通';callDraw();setTimeout(()=>{if(CALL===x)callClose()},1800);return}
+    x.st='talk';x.t0=Date.now();callTimer();callSay(g.open)},wait)}
+/* 每幾秒看一下：有沒有該響的來電、有沒有過時沒接的 */
+function callTick(){const now=Date.now(),q=callQ();if(!q.length)return;let ch=false;
+  for(const x of[...q].sort((a,b)=>a.at-b.at)){if(x.at>now)continue;
+    if(!S.chars[x.cid]){S.callq=callQ().filter(y=>y.id!==x.id);ch=true;continue}
+    if(now-x.at>CALL_WIN){S.callq=callQ().filter(y=>y.id!==x.id);callRec(x.cid,{dir:'in',st:'miss'},x.at);(S.profile.callLog||(S.profile.callLog=[])).push(x.at);S.chars[x.cid].lastCall=x.at;ch=true;continue}
+    if(!CALL&&document.visibilityState==='visible'){callRing(x);break}}
+  if(ch){S.profile.callLog=(S.profile.callLog||[]).filter(t=>t>now-7*864e5);save();render()}}
+/* 從通知點進來（網址 ?call=…&a=ans／dec），或通知小幫手傳來的訊息 */
+function callFromNote(id,a){if(CALL&&CALL.id===id){if(CALL.st==='ring'){if(a==='ans')callAnswer();else if(a==='dec')callDecline()}return}const x=callQ().find(y=>y.id===id);if(!x){return}const now=Date.now();
+  if(now-x.at>CALL_WIN){callTick();return}
+  if(a==='dec'){S.callq=callQ().filter(y=>y.id!==id);callRec(x.cid,{dir:'in',st:'dec'},now);(S.profile.callLog||(S.profile.callLog=[])).push(x.at);S.chars[x.cid].lastCall=now;save();render();syncPush();return}
+  if(CALL)return;x.at=Math.min(x.at,now);callRing(x);if(a==='ans')callAnswer()}
+async function callBoot(){try{const u=new URL(location.href),id=u.searchParams.get('call');if(id){const a=u.searchParams.get('a')||'';u.searchParams.delete('call');u.searchParams.delete('a');history.replaceState(history.state,'',u.pathname+(u.search||'')+u.hash);setTimeout(()=>callFromNote(id,a),300)}}catch(e){}
+  try{const acts=await idbGet('callact');if(acts&&acts.length){await idbPut('callact',[]);for(const r of acts)callFromNote(r.id,r.a)}}catch(e){}
+  try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='call')callFromNote(d.id,d.a)})}catch(e){}}
 
 let schedRunBusy=false;
 function schedDedupe(){const ids=Object.keys(S.chars).filter(id=>schedOf(S.chars[id]));for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const A=schedOf(S.chars[ids[i]]),B=schedOf(S.chars[ids[j]]);if(!A||!B)continue;const set=new Set(A.map(x=>x.a.replace(/\s/g,'')));if(B.filter(x=>set.has(x.a.replace(/\s/g,''))).length/B.length>0.5){delete S.chars[ids[j]].sched;save('chars',ids[j])}}}
@@ -1583,6 +1793,7 @@ function vCharEdit(id){
   <div class="btns" style="align-items:center;margin-top:-8px"><label class="btn ghost sm" style="display:inline-flex;flex-direction:row;align-items:center;cursor:pointer;font-size:14px">上傳對話檔案<input type="file" id="c-rfile" accept=".txt,.md,.docx,.json,.csv,text/*" hidden></label>${rf?'<button class="btn ghost sm" data-act="clrRef">清除</button>':''}<span class="note" style="margin:0" id="c-rcount">${cnt(rf,RMAX)}</span></div>
   <label class="chk"><input type="checkbox" id="c-pro" ${(drafts['c-pro']??(c.pro!==false))?'checked':''}>會主動傳訊息給我</label><label class="chk"><input type="checkbox" id="c-sched" ${(drafts['c-sched']??(c.schedOn!==false))?'checked':''}>🗓️ 每天排行程（每天用 1 次 AI 額度）</label><label class="chk"><input type="checkbox" id="c-diary" ${(drafts['c-diary']??(c.diary!==false))?'checked':''}>📔 每天晚上寫日記（每篇用 1 次 AI 額度）</label>
   <label>自己發文的頻率 <em>每個角色可以不一樣。好幾個角色同時想發文時會排隊，不會擠在一起。</em><select id="c-pf">${PFREQ_LABEL.map(([v,l])=>`<option value="${v}" ${(drafts['c-pf']??(c.postFreq||'day'))===v?'selected':''}>${l}</option>`).join('')}</select>${autoNote(c,'pf')}</label>
+  <label>打電話給我的頻率 <em>他會照行程挑有空的時候打來，在忙或你的安靜時段不會打。${(drafts['c-call']??(c.callFreq||'auto'))==='auto'&&c.autoCall?`目前依人設判斷是「${(CALL_FREQ_L.find(x=>x[0]===c.autoCall)||['',''])[1]}」。`:''}</em><select id="c-call">${CALL_FREQ_L.map(([v,l])=>`<option value="${v}" ${(drafts['c-call']??(c.callFreq||'auto'))===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label>他的生日 <em>選填。當天他會發文，其他角色也會知道（年份隨便選沒關係）</em><input type="date" id="c-bday" value="${esc(drafts['c-bday']??(c.bday||''))}"></label>
   <label>性別 <em>讓其他角色稱呼他時不會叫錯「他／她」「你／妳」。</em><select id="c-gen">${[['','從人設判斷'],['m','男'],['f','女'],['x','其他／不指定']].map(([v,l])=>`<option value="${v}" ${(drafts['c-gen']??(c.gender||''))===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label>世界觀 <em>預設是現代。選了其他世界觀，定位地圖的樣子、地點圖示和交通方式會跟著換（例如古風會騎馬、仙俠會御劍飛行、和風坐人力車、科幻搭飛行艇），他聊天、發文、寫日記、排行程、花錢時的用詞也會照這個世界觀。</em><select id="c-world">${WORLD_L.map(([v,l])=>`<option value="${v}" ${(drafts['c-world']??(c.world==='modern'?'':c.world||''))===v?'selected':''}>${l}</option>`).join('')}</select>${(()=>{const cur=drafts['c-world']??(c.world==='modern'?'':c.world||''),g=worldGuess({persona:drafts['c-persona']??c.persona,mem:drafts['c-mem']??c.mem});return g!=='modern'&&cur!==g?`<span class="note" style="display:block;margin-top:6px">💡 從人設看起來像「${WORLD_N[g]}」的角色，要換成${WORLD_N[g]}嗎？<button class="btn sm ghost" data-act="worldUse" data-id="${g}" style="margin-left:6px">換成${WORLD_N[g]}</button></span>`:''})()}</label>
@@ -1727,7 +1938,7 @@ function vMe(){
   {const W=S.profile.wx,ws=wxShort();h+=`<div class="sec"><h2>天氣</h2><div class="form" style="padding:0"><label>你住的城市 <em>角色會知道你那邊的天氣，要下雨會叫你帶傘、變冷會叫你多穿一點。不會用到 AI 次數。</em><input type="text" id="wx-city" maxlength="30" placeholder="例如：台北、台中、高雄" value="${esc(drafts['wx-city']??(W&&W.name!=='目前位置'?W.name:''))}"></label>
   <div class="btns"><button class="btn sm" data-act="wxSave">儲存</button><button class="btn sm ghost" data-act="wxGeo">📍 用目前位置</button>${W?'<button class="btn sm ghost" data-act="wxClr">不要天氣</button>':''}</div></div>${W?`<p class="note">${ws?wxIcon(wxNow().current.weather_code)+' '+esc(ws):`已設定：${esc(W.name)}（正在讀取天氣…）`}</p>`:''}</div>`}
   const fq=S.profile.pro||'some';
-  h+=`<div class="sec"><h2>角色主動傳訊息</h2><div class="form" style="padding:0"><label>多久找你一次<select id="pro-freq">${[['off','關閉'],['rare','偶爾（約 8 小時）'],['some','有時候（約 4 小時）'],['often','常常（約 1.5 小時）'],['clingy','很黏人（約 30 分鐘，隨機 15～45 分）']].map(([v,l])=>`<option value="${v}" ${fq===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="chk"><input type="checkbox" id="pro-wait" ${S.profile.proWait===true?'checked':''}>他主動傳了訊息我還沒回，就先不要再傳（省 AI 次數）</label></div><p class="note">你打開 SynDay 的時候，好一陣子沒聊天的角色會傳訊息給你；頁面開著時也會不定時收到。${pushOn()?'手機通知已開啟，關掉 SynDay 時也會收到。':'想在關掉 SynDay 時也收到，可以在下面開啟手機通知。'}每個角色可以在「角色」裡個別關掉。</p></div>`;
+  h+=`<div class="sec"><h2>角色主動傳訊息</h2><div class="form" style="padding:0"><label>多久找你一次<select id="pro-freq">${[['off','關閉'],['rare','偶爾（約 8 小時）'],['some','有時候（約 4 小時）'],['often','常常（約 1.5 小時）'],['clingy','很黏人（約 30 分鐘，隨機 15～45 分）']].map(([v,l])=>`<option value="${v}" ${fq===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="chk"><input type="checkbox" id="pro-wait" ${S.profile.proWait===true?'checked':''}>他主動傳了訊息我還沒回，就先不要再傳（省 AI 次數）</label><label class="chk"><input type="checkbox" id="call-on" ${callOn()?'checked':''}>📞 角色會打電話給我（每通用 1 次 AI 額度，接起來後每講一句再 1 次）</label></div><p class="note">你打開 SynDay 的時候，好一陣子沒聊天的角色會傳訊息給你；頁面開著時也會不定時收到。${pushOn()?'手機通知已開啟，關掉 SynDay 時也會收到。':'想在關掉 SynDay 時也收到，可以在下面開啟手機通知。'}每個角色可以在「角色」裡個別關掉。</p></div>`;
   {const q=quietCfg(),hrs=Array.from({length:24},(_,i)=>i),on=pushOn(),cnt=(S.pushq||[]).filter(x=>x.at>Date.now()).length;
   h+=`<div class="sec"><h2>手機通知</h2>`;
   if(on)h+=`<div class="aiok"><b>通知已開啟</b><span>${cnt?`已排好 ${cnt} 則`:planBusy?'正在安排…':'還沒排'}</span></div>${(()=>{const f=(S.pushq||[]).filter(x=>x.at>Date.now()).sort((a,b)=>a.at-b.at);return f.length?`<p class="note" style="margin:-4px 0 12px">下一則大約 <b>${fmtT(f[0].at)}</b>，${chName(f[0].cid)}；已經排到 <b>${new Date(f[f.length-1].at).toDateString()===new Date().toDateString()?'':'明天 '}${fmtT(f[f.length-1].at)}</b>。之後的訊息，要等你下次打開 SynDay 才會再排。</p>`:''})()}<div class="btns" style="margin-bottom:14px"><button class="btn ghost" data-act="planNow" ${planBusy?'disabled':''}>${planBusy?'排訊息中…':'現在就排訊息'}</button><button class="btn ghost" data-act="pushTest">傳一則測試通知</button><button class="btn ghost" data-act="pushTestChar" ${busy.ptc?'disabled':''}>${busy.ptc?'角色正在寫…':'測試角色傳訊息'}</button><button class="btn ghost" data-act="pushOff">關閉通知</button></div>`;
@@ -1812,7 +2023,7 @@ function sendComment(){
   const p=S.posts[id],to=V.replyTo&&V.replyTo[id];p.cm.push({f:'me',t,ts:Date.now(),...(to?{to}:{})});if(V.replyTo)delete V.replyTo[id];drafts[k]='';save('posts',id);render();genComments(id);
 }
 const act={
-  tab:id=>{V.tab=id;go(null)},back:()=>{formImg=undefined;formAlts=undefined;formColor=null;['c-name','c-bio','c-persona','c-ref','c-mem','c-mem2','c-pro','g-name'].forEach(k=>delete drafts[k]);Object.keys(drafts).filter(k=>k.startsWith('c-rel-')).forEach(k=>delete drafts[k]);const fr=V.sub&&V.sub.from,to=fr&&S.convs[fr.id]?fr:null;go(to);if(to&&navPop)try{history.pushState({syn:1},'')}catch(e){}},
+  tab:id=>{V.tab=id;go(null)},back:()=>{formImg=undefined;formAlts=undefined;formColor=null;['c-name','c-bio','c-persona','c-ref','c-mem','c-mem2','c-pro','g-name'].forEach(k=>delete drafts[k]);Object.keys(drafts).filter(k=>k.startsWith('c-rel-')).forEach(k=>delete drafts[k]);const fr=V.sub&&V.sub.from,to=fr&&(fr.k==='loc'?S.chars[fr.id]:S.convs[fr.id])?fr:null;go(to);if(to&&navPop)try{history.pushState({syn:1},'')}catch(e){}},
   openConv:id=>{go({k:'conv',id});const c=S.convs[id];if(c&&c.peek){const l=c.msgs[c.msgs.length-1];if(!l||Date.now()-l.ts>3*36e5)replyPeek(id,true)}},openPost:id=>go({k:'post',id}),
   newChar:()=>{formImg=undefined;formAlts=undefined;formColor=null;go({k:'char',id:'new'})},editChar:id=>{formImg=undefined;formAlts=undefined;formColor=null;go({k:'char',id})},
   dm:id=>{const cv=ensureDM(id);formImg=undefined;formAlts=undefined;formColor=null;V.tab='chats';go({k:'conv',id:cv})},
@@ -1824,12 +2035,13 @@ const act={
     const ref=($('#c-ref').value||'').trim();
     const mem=($('#c-mem').value||'').trim(),mem2=$('#c-mem2')?($('#c-mem2').value||'').trim():undefined;
     const rel={...(old.rel||{})};document.querySelectorAll('[id^="c-rel-"]').forEach(el=>{const o=el.id.slice(6);const v=el.value.trim();if(v)rel[o]=v;else delete rel[o]});
-    const pf=$('#c-pf').value,cs=$('#c-cs').value,rs=$('#c-rs').value,emo=$('#c-emo').value,gen=$('#c-gen').value,world=(($('#c-world')||{}).value||''),bday=(($('#c-bday')||{}).value||'');
-    const bio=$('#c-bio')?($('#c-bio').value||'').trim().slice(0,40):(old.bio||'');const next={...old,bio,alts:(formAlts||old.alts||[]).slice(0,6),name,persona,ref,mem,...(mem2!==undefined?{mem2}:{}),rel,color:formColor||COLORS[0],img:formImg||'',pro:$('#c-pro').checked,schedOn:!!($('#c-sched')||{checked:true}).checked,diary:!!($('#c-diary')||{checked:true}).checked,postFreq:pf,cSpeed:cs,rSpeed:rs,emoji:emo,gender:gen,world,bday};
+    const pf=$('#c-pf').value,cs=$('#c-cs').value,rs=$('#c-rs').value,emo=$('#c-emo').value,gen=$('#c-gen').value,callF=(($('#c-call')||{}).value||'auto'),world=(($('#c-world')||{}).value||''),bday=(($('#c-bday')||{}).value||'');
+    const bio=$('#c-bio')?($('#c-bio').value||'').trim().slice(0,40):(old.bio||'');const next={...old,bio,alts:(formAlts||old.alts||[]).slice(0,6),name,persona,ref,mem,...(mem2!==undefined?{mem2}:{}),rel,color:formColor||COLORS[0],img:formImg||'',pro:$('#c-pro').checked,schedOn:!!($('#c-sched')||{checked:true}).checked,diary:!!($('#c-diary')||{checked:true}).checked,postFreq:pf,cSpeed:cs,rSpeed:rs,emoji:emo,gender:gen,callFreq:callF,world,bday};
+    if((old.callFreq||'auto')!==callF){delete next.nextCallAt;if(callF==='off'){const ids=callQ().filter(x=>x.cid===cid).map(x=>x.id);S.callq=callQ().filter(x=>!ids.includes(x.id));S.pushq=(S.pushq||[]).filter(x=>!ids.includes(x.cm))}}
     if(old.postFreq!==pf)delete next.nextPostAt;
     if(new Blob([JSON.stringify(next)]).size>240000){toast('人設和參考對話加起來太長了，刪掉一些再存');return}
     S.chars[cid]=next;save('chars',cid);ensureDM(cid);if(pf==='auto'||cs==='auto'||rs==='auto')setTimeout(()=>inferAuto(cid),300);
-    ['c-name','c-bio','c-persona','c-pro','c-ref','c-mem','c-mem2','c-pf','c-cs','c-emo','c-gen','c-world','c-bday','c-diary','c-rs','c-sched'].forEach(k=>delete drafts[k]);Object.keys(drafts).filter(k=>k.startsWith('c-rel-')).forEach(k=>delete drafts[k]);formImg=undefined;formAlts=undefined;formColor=null;toast(id==='new'?`${name} 加入了 SynDay`:'已儲存');V.tab='chars';go(null);
+    ['c-name','c-bio','c-persona','c-pro','c-ref','c-mem','c-mem2','c-pf','c-cs','c-emo','c-gen','c-world','c-call','c-bday','c-diary','c-rs','c-sched'].forEach(k=>delete drafts[k]);Object.keys(drafts).filter(k=>k.startsWith('c-rel-')).forEach(k=>delete drafts[k]);formImg=undefined;formAlts=undefined;formColor=null;toast(id==='new'?`${name} 加入了 SynDay`:'已儲存');V.tab='chars';go(null);
   },
   charMenu:()=>{const id=V.sub&&V.sub.id;V.charMenu=V.charMenu===id?null:id;render()},
   charMenuNo:()=>{V.charMenu=null;render()},
@@ -1890,6 +2102,8 @@ const act={
   openLoc:id=>{V.charMenu=null;V.convMenu=null;V.locDay=null;V.locPick=null;go({k:'loc',id,from:fromConv()})},
   locDay:id=>{V.locDay=id;V.locPick=null;render()},
   worldUse:id=>{drafts['c-world']=id;render()},
+  callShow:id=>{const k=V.sub.id+':'+id;V.callOpen=V.callOpen===k?null:k;render()},
+  callDial:id=>{V.convMenu=null;callDial(id)},
   locPick:id=>{V.locPick=V.locPick===id?null:id;render()},
   openTouch:id=>{if(!TOUCH_ON)return;V.charMenu=null;V.convMenu=null;go({k:'touch',id,from:fromConv()})},
   tTap:(id,el)=>tTap(id,el.dataset.k),
@@ -2006,7 +2220,7 @@ app.addEventListener('focusout',()=>{composing=false;setTimeout(flushRender,120)
 $('#lb').addEventListener('click',()=>$('#lb').classList.remove('on'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('on')});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='like'||b.dataset.act==='zoom'||b.dataset.act==='rmPhoto'||b.closest('.acts'))e.stopPropagation();const f=act[b.dataset.act];if(f){if(b.tagName!=='INPUT')e.preventDefault();f(b.dataset.id,b,e)}});
-app.addEventListener('input',e=>{const t=e.target;if(t.id==='c-pf'||t.id==='c-cs'||t.id==='c-rs'||t.id==='c-emo'||t.id==='c-gen'||t.id==='c-world'){drafts[t.id]=t.value;return}
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='c-pf'||t.id==='c-cs'||t.id==='c-rs'||t.id==='c-emo'||t.id==='c-gen'||t.id==='c-world'||t.id==='c-call'){drafts[t.id]=t.value;return}
   if(t.id==='c-pro'||t.id==='c-diary'||t.id==='c-sched')drafts[t.id]=t.checked;else if(t.id==='imp')return;else if(t.id&&t.type!=='file'&&t.type!=='checkbox'&&t.tagName!=='SELECT')drafts[t.id]=t.value;if(t.closest('.inbar'))grow(t);
   if(t.id==='c-mem2'){const el=$('#c-m2count');if(el)el.textContent=cnt(t.value,M2MAX)}
   if(t.id==='c-mem'){const el=$('#c-mcount');if(el)el.textContent=cnt(t.value,MMAX)}
@@ -2047,6 +2261,7 @@ const onChg=e=>{const t=e.target;
   if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{const d=JSON.parse(x);if(!d||typeof d!=='object'||!d.chars)throw 0;impData=d;render()}).catch(()=>toast('這不是 SynDay 的備份檔'));t.value=''}
   if(t.id==='todo-by'){S.profile.todoBy=t.value;save('profile','p');if(t.value&&t.value!=='off'&&!(S.chars[t.value].praise||{}).lines)praiseGen(t.value);render()}
   if(t.id==='fest-on'){S.profile.festOff=!t.checked;save('profile','p');toast(t.checked?'節日時角色會傳訊息給你':'已關閉節日訊息（角色還是會知道今天是什麼節日）')}
+  if(t.id==='call-on'){S.profile.callOn=t.checked;if(!t.checked){const ids=callQ().map(x=>x.id);S.callq=[];S.pushq=(S.pushq||[]).filter(x=>!ids.includes(x.cm))}save('profile','p');save();syncPush();toast(t.checked?'角色會打電話給你了':'角色不會打電話給你了（你還是可以打給他們）')}
   if(t.id==='pro-wait'){S.profile.proWait=t.checked;save('profile','p');toast(t.checked?'已設定：你沒回就先不再主動傳':'已設定：會照頻率一直主動傳');planPush()}
   if(t.id==='pro-freq'){S.profile.pro=t.value;save('profile','p');toast(t.value==='off'?'角色不會主動傳訊息了':'已設定');proCheck();syncPush();planPush()}
   if(t.id==='post-file'&&t.files.length){const room=4-postFiles.length;const fs=[...t.files].filter(f=>f.type.startsWith('image/')).slice(0,Math.max(0,room));
