@@ -1436,14 +1436,15 @@ function locLast(y){if(!y||!y.length)return null;const L=y.filter(x=>x.p!=='~').
 /* 一天的停留和移動：stays（在哪、幾點到、幾點走）、legs（從哪到哪、出發、抵達） */
 function locDay(id,d){const c=S.chars[id],T=c.trail||{},items=(T[d]||[]).slice().sort((a,b)=>a.t<b.t?-1:1);
   const yl=locLast(T[ds(dn(d)-1)]);
-  const stays=[{p:yl?yl.p:'家',a:yl?yl.a-1440:0,acts:[],...(yl?{}:{u:1})}],legs=[];let trAt=null;
+  const stays=[{p:yl?yl.p:'家',a:yl?yl.a-1440:0,acts:[],...(yl?{}:{u:1})}],legs=[];let trAt=null,trTx=[];
   const dist=(a,b)=>{const A=locPos(id,a),B=locPos(id,b);return Math.hypot(A.x-B.x,(A.y-B.y)*.7)};
   for(const x of items){const m=hm(x.t),cur=stays[stays.length-1];
-    if(x.p==='~'){if(trAt===null)trAt=m;cur.acts.push(x);continue}
-    if(x.p===cur.p){trAt=null;cur.acts.push(x);continue}
+    if(x.p==='~'){if(trAt===null)trAt=m;trTx.push(x.a);cur.acts.push(x);continue}
+    if(x.p===cur.p){trAt=null;trTx=[];cur.acts.push(x);continue}
     const dd=dist(cur.p,x.p),need=Math.min(45,Math.max(6,Math.round(6+dd*55)));
     let dep=trAt!==null?trAt:m-need;if(dep<=cur.a+3)dep=cur.a+Math.max(3,Math.round((m-cur.a)/2));if(dep>=m)dep=m-3;
-    cur.d=dep;legs.push({f:cur.p,to:x.p,dep,arr:m,mode:locMode(id,dd)});stays.push({p:x.p,a:m,acts:[x]});trAt=null}
+    const la=(cur.acts[cur.acts.length-1]||{}).a||'',mode=locModeTxt(id,[...trTx,/前往|去|回|出發|出門|趕往|到/.test(la)?la:'',x.a])||locMode(id,dd);
+    cur.d=dep;legs.push({f:cur.p,to:x.p,dep,arr:m,mode});stays.push({p:x.p,a:m,acts:[x]});trAt=null;trTx=[]}
   return{stays,legs,items}}
 /* 現在的狀態 */
 function locNow(id){const c=S.chars[id];if(!c)return null;trailSync(id);const d=today(),n=new Date(),nm=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
@@ -1484,7 +1485,12 @@ function locKind(n){n=n||'';return/家|住處|住所|公寓|宿舍|套房|別墅
   :/公司|事務所|辦公|大樓|集團|總部|工地|片場|攝影棚|警局|研究|實驗室|工作室|工廠|分局|衙門|官署|府衙|議事|公會|鏢局|協會|基地|研究所|指揮部|鬼殺隊|署$|局$/.test(n)?'work'
   :/商場|百貨|超市|市場|便利|商店|書店|花店|超商|店$|專櫃|藥局|市集|集市|商鋪|鋪$|坊$/.test(n)?'shop':'other'}
 const locIcon=(id,p)=>LOC_IC[locWorld(S.chars[id])][p==='家'?'home':locKind(p)];
-const LOC_RICH=/總裁|老闆|董事|富二代|富家|少爺|千金|開車|跑車|司機|有錢|財閥|大少|王爺|皇帝|皇上|太子|公主|郡主|世子|侯爺|貴妃|皇后|大小姐|老爺|公爵|伯爵|貴族|國王|王子|女王/;
+const LOC_RICH=/總裁|老闆|董事|富二代|富家|少爺|千金|開車|跑車|司機|有錢|財閥|大少|黑道|首領|老大|幫派|組長|堂主|少主|家主|當家|社長|執行長|CEO|醫生|律師|大哥|富商|貴公子|名門|王爺|皇帝|皇上|太子|公主|郡主|世子|侯爺|貴妃|皇后|大小姐|老爺|公爵|伯爵|貴族|國王|王子|女王/;
+/* 行程裡有寫怎麼去，就照行程（例如「開車前往總部」） */
+const LOC_MODE_TXT=[[/御劍/,'🗡️','御劍飛行'],[/傳送/,'✨','走傳送陣'],[/人力車/,'🛺','坐人力車'],[/飛行艇/,'🛸','搭飛行艇'],[/懸浮車/,'🚘','開懸浮車'],[/磁浮/,'🚝','搭磁浮列車'],[/馬車/,'🐎','坐馬車'],[/騎馬|策馬/,'🐎','騎馬'],
+  [/計程車|小黃|叫車|[Uu]ber/,'🚕','坐計程車'],[/司機|專車|座車|保鑣開|被接/,'🚗','坐車'],[/捷運|地鐵/,'🚇','搭捷運'],[/公車|巴士|客運/,'🚌','搭公車'],[/高鐵|火車|電車/,'🚆','搭火車'],
+  [/腳踏車|單車|自行車/,'🚲','騎腳踏車'],[/機車|摩托車|騎車/,'🛵','騎車'],[/開車|開著車|駕車|自駕|飆車|車程/,'🚗','開車'],[/走路|步行|走去|走回|走過去|散步過去/,'🚶','']];
+function locModeTxt(id,txts){for(const t of txts){if(!t)continue;for(const[re,e,l]of LOC_MODE_TXT)if(re.test(t))return[e,l||(locWorld(S.chars[id])==='modern'?'走路':'步行')]}return null}
 function locMode(id,dist){const c=S.chars[id],w=locWorld(c),rich=LOC_RICH.test((c.persona||'')+(c.mem||'')),r=lrand(id+'mode');
   if(dist<.13)return['🚶',w==='modern'?'走路':'步行'];
   if(w==='ancient')return rich?['🐎','坐馬車']:r<.5?['🐎','騎馬']:['🚶','步行'];
