@@ -1624,9 +1624,9 @@ const callQ=()=>S.callq||(S.callq=[]);
 function callFreq(c){const v=c.callFreq||'auto';return v==='auto'?(c.autoCall||'some'):v}
 /* 依人設決定：每個角色只問一次 AI（人設改了才重問） */
 const callInferBusy={};
-async function callInfer(cid){const c=S.chars[cid];if(!c||(c.callFreq||'auto')!=='auto'||callInferBusy[cid]||!aiReady()||Date.now()<noAIUntil)return;const sg=autoSig(c);if(c.autoCall&&c.autoCallSig===sg)return;
-  callInferBusy[cid]=1;try{const t=await ask(`根據下面這個角色的人設，判斷他喜不喜歡主動打電話（語音通話）給「${meName()}」。\n\n${persona(c,true).slice(0,4000)}\n\n只回答一行，不要解釋：\n電話：often（很愛打、幾乎每天都想聽到她的聲音）／some（偶爾會打）／rare（很少打、比較習慣打字）其中一個`,null,true);
-    const v=(t.match(/電話[:：]\s*(often|some|rare)/i)||t.match(/\b(often|some|rare)\b/i)||[])[1];const cc=S.chars[cid];if(cc&&v){cc.autoCall=v.toLowerCase();cc.autoCallSig=sg;save('chars',cid);if(V.sub&&V.sub.k==='char')render()}}catch(e){}finally{delete callInferBusy[cid]}}
+async function callInfer(cid){const c=S.chars[cid];if(!c||(c.callFreq||'auto')!=='auto'||callInferBusy[cid]||!aiReady()||Date.now()<noAIUntil)return;const sg=autoSig(c);if(c.autoCall&&c.autoCallSig===sg)return;if(c.autoCallTry&&Date.now()-c.autoCallTry<6*36e5)return;
+  callInferBusy[cid]=1;c.autoCallTry=Date.now();try{const t=await ask(`根據下面這個角色的人設，判斷他喜不喜歡主動打電話（語音通話）給「${meName()}」。\n\n${persona(c,true).slice(0,4000)}\n\n只回答一行，不要解釋：\n電話：often（很愛打、幾乎每天都想聽到她的聲音）／some（偶爾會打）／rare（很少打、比較習慣打字）其中一個`,null,true);
+    const v=(t.match(/電話[:：]\s*(often|some|rare)/i)||t.match(/\b(often|some|rare)\b/i)||[])[1];const cc=S.chars[cid];if(cc&&v){if(cc.autoCall!==v.toLowerCase()&&!cc.lastCall&&!callQ().some(x=>x.cid===cid))delete cc.nextCallAt;cc.autoCall=v.toLowerCase();cc.autoCallSig=sg;save('chars',cid);if(V.sub&&V.sub.k==='char')render()}}catch(e){}finally{delete callInferBusy[cid]}}
 /* 他那時候在忙嗎（照行程） */
 function callBusyAt(c,ts){const r=schedAt(c,ts);return r&&r.cur&&CALL_BUSY.test(r.cur.a)?r.cur.a:''}
 /* 挑一個他有空、你也不在安靜時段的時間 */
@@ -1648,9 +1648,9 @@ async function callPlan(){if(!callOn()||callPlanBusy||!aiReady()||Date.now()<noA
   const today0=new Date();today0.setHours(0,0,0,0);
   const todayN=callQ().filter(x=>x.at>=today0.getTime()).length+(S.profile.callLog||[]).filter(t=>t>=today0.getTime()).length;
   const ids=Object.keys(S.chars).filter(id=>{const c=S.chars[id];return callFreq(c)!=='off'&&c.pro!==false&&!callQ().some(x=>x.cid===id)});
-  for(const id of ids){const c=S.chars[id];if((c.callFreq||'auto')==='auto'&&!c.autoCall){callInfer(id);continue}
+  for(const id of ids){const c=S.chars[id];if((c.callFreq||'auto')==='auto'&&(!c.autoCall||c.autoCallSig!==autoSig(c))){callInfer(id);if(!c.autoCall&&(!c.autoCallTry||callInferBusy[id]))continue}
     const gap=(CALL_GAP[callFreq(c)]||2.5)*(lowQuota()?1.6:1)*864e5;
-    if(!c.nextCallAt){c.nextCallAt=Math.max(now,(c.lastCall||c.created||now))+gap*(0.6+Math.random()*0.8);save('chars',id)}}
+    if(!c.nextCallAt){c.nextCallAt=c.lastCall?Math.max(now,c.lastCall+gap*(0.6+Math.random()*0.8)):now+gap*(0.1+Math.random()*0.3);save('chars',id)}}
   const due=ids.filter(id=>S.chars[id].nextCallAt&&S.chars[id].nextCallAt<=now+(push?36*36e5:0)).sort((a,b)=>S.chars[a].nextCallAt-S.chars[b].nextCallAt);
   if(!due.length||todayN>=3)return;
   const id=due[0],c=S.chars[id];let at=Math.max(c.nextCallAt,now+(push?3:1.5)*60e3);if(!push)at=now+(1.5+Math.random()*4)*60e3;
