@@ -476,7 +476,7 @@ function av(id,cls=''){
   if(c.img&&IMG.test(c.img))return`<div class="av ${cls}" style="background-image:url('${c.img}')" role="img" aria-label="${esc(c.name)}"></div>`;
   return`<div class="av ${cls}">${esc((c.name||'?').slice(0,1))}</div>`;
 }
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3200)}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),Math.min(9000,Math.max(3200,String(t).length*90)))}
 function ensureDM(cid){const id='dm_'+cid;if(!S.convs[id]){S.convs[id]={type:'dm',members:[cid],msgs:[],ts:Date.now()};save('convs',id)}return id}
 function push(cv,f,t,img){const c=S.convs[cv];c.msgs.push(img?{f,t:t||'',img,ts:Date.now()}:{f,t,ts:Date.now()});{const withImg=c.msgs.filter(m=>m.img);if(withImg.length>24)withImg.slice(0,withImg.length-24).forEach(m=>{m.img='';m.gone=1})}if(c.msgs.length>300)c.msgs=c.msgs.slice(-300);c.ts=Date.now();
   if(f!=='me'&&!(V.sub?.k==='conv'&&V.sub.id===cv&&document.visibilityState==='visible'))c.unread=(c.unread||0)+1}
@@ -1756,14 +1756,14 @@ const EL_SIL='data:audio/wav;base64,UklGRhQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAAB
 function elUnlock(){try{if(!elAudio){elAudio=new Audio();elAudio.preload='auto'}elAudio.onended=elAudio.onerror=null;elAudio.src=EL_SIL;const p=elAudio.play();if(p)p.catch(()=>{})}catch(e){}}
 function elStop(){if(!elAudio)return;elAudio.onended=elAudio.onerror=null;try{elAudio.pause()}catch(e){}}
 const elTxt=t=>String(t||'').replace(/[（(][^）)]{0,40}[）)]/g,'').replace(/[【\[][^】\]]{0,20}[】\]]/g,'').replace(/\*[^*]{0,40}\*/g,'').trim();
-function elErrTxt(e){const st=e&&e.st,m=String(e&&e.m||'');
+function elErrTxt(e){const st=e&&e.st,m=String(e&&e.code||'')+' '+String(e&&e.m||'');{const w=elWhy(e);if(w)return w+'，這通先用字幕'}
   if(st==='net')return'連不上 ElevenLabs，先用字幕';if(st===401)return'ElevenLabs 金鑰不對，或金鑰沒有打開「Text to Speech」權限';
   if(st===402||/quota|credit/i.test(m))return'ElevenLabs 這個月的點數用完了，先用字幕';if(st===404||/voice/i.test(m))return'找不到這個聲音 ID，請檢查角色設定';
   if(st===429)return'ElevenLabs 太忙了，先用字幕';if(st==='play')return'手機擋住了聲音，點一下「🔇」就會開聲音';if(st==='timeout')return'語音太久沒回來，先用字幕';return'語音出了點問題，先用字幕'}
 function elVS(set,model){const st=set&&set.stab!=null?+set.stab:.5,sp=set&&set.speed?+set.speed:1;if(model==='eleven_v3')return{stability:st<.34?0:st<.67?.5:1,similarity_boost:.75};return{stability:Math.min(1,Math.max(0,st)),similarity_boost:.75,speed:Math.min(1.2,Math.max(.7,sp))}}
 async function elTTS(voice,text,set){const k=elCfg();if(!k.key)throw{st:401};let r;
   try{r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(voice)+'?output_format=mp3_44100_64',{method:'POST',headers:{'xi-api-key':k.key,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text:text.slice(0,400),model_id:k.model||'eleven_multilingual_v2',voice_settings:elVS(set,k.model||'eleven_multilingual_v2')})})}catch(e){throw{st:'net'}}
-  if(!r.ok){let m='';try{const j=await r.json();m=(j.detail&&(j.detail.status||j.detail.message))||j.message||''}catch(e){}throw{st:r.status,m}}
+  if(!r.ok){let m='',code='';try{const j=await r.json(),d=j.detail;code=(d&&d.status)||'';m=(d&&(d.message||(typeof d==='string'?d:'')))||j.message||''}catch(e){}throw{st:r.status,code,m}}
   return URL.createObjectURL(await r.blob())}
 function elWarn(x,e){if(x.vWarn)return;x.vWarn=1;toast(elErrTxt(e))}
 /* ---------- 在 SynDay 裡設計角色的聲音（ElevenLabs Voice Design） ---------- */
@@ -1771,7 +1771,16 @@ async function elApi(path,method,body){const k=elCfg();if(!k.key)throw{st:401};l
   try{r=await fetch('https://api.elevenlabs.io'+path,{method:method||'GET',headers:{'xi-api-key':k.key,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})})}catch(e){throw{st:'net'}}
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok){const d=j&&j.detail;throw{st:r.status,code:(d&&d.status)||'',m:(d&&(d.message||(typeof d==='string'?d:'')))||(j&&j.message)||''}}return j||{}}
-function elDesignErr(e){const st=e&&e.st,c=String(e&&e.code||''),m=String(e&&e.m||'');
+function elWhy(e){const c=String(e&&e.code||''),m=String(e&&e.m||''),a=c+' '+m;
+  if(/missing_permission/i.test(a)){const p=(m.match(/permission[s]?\s+['"]?([a-z_]+)/i)||[])[1]||'',nm={text_to_voice:'Voice Generation（建立聲音）',voices_write:'Voices（寫入）',voices_read:'Voices（讀取）',text_to_speech:'Text to Speech（文字轉語音）',user_read:'User（讀取）'}[p]||p;
+    return`這把金鑰少了${nm?'「'+nm+'」':'需要的'}權限。到 ElevenLabs 的「API Keys」把這把金鑰的權限改成「不限制」，或打開這個權限（新建的金鑰要重新複製貼上）`}
+  if(/invalid_api_key|invalid api key/i.test(a))return'ElevenLabs 不認得這把金鑰，可能複製時少了一段。重新複製、貼上再按儲存';
+  if(/unusual_activity|unusual activity/i.test(a))return'ElevenLabs 偵測到「異常使用」，暫停了免費方案。最常見的原因是開著 VPN，或用公司、學校的網路；關掉 VPN 或換成行動網路再試';
+  if(/free_users_not_allowed|paid_plan|subscription_required|upgrade/i.test(a))return'ElevenLabs 說這個功能免費方案不能用'+(m?'（'+m.slice(0,80)+'）':'');
+  return''}
+const elRaw=e=>{const c=String(e&&e.code||''),m=String(e&&e.m||'');return(c||m)?`（ElevenLabs 說：${[c,m.slice(0,90)].filter(Boolean).join('：')}）`:(e&&e.st&&e.st!=='net'?`（錯誤 ${e.st}）`:'')};
+function elDesignErr(e){const w=elWhy(e);if(w)return w;return elDesignErr0({...(e||{}),m:''})+elRaw(e)}
+function elDesignErr0(e){const st=e&&e.st,c=String(e&&e.code||''),m=String(e&&e.m||'');
   if(st==='net')return'連不上 ElevenLabs，等一下再試';
   if(/voice_limit|limit_reached|too_many_voices/i.test(c+m))return'自訂聲音的位置滿了（免費方案最多 3 個）。先把其他角色的聲音移除，或到 ElevenLabs 刪掉不用的聲音';
   if(/quota|credit/i.test(c+m)||st===402)return'ElevenLabs 這個月的點數不夠了';
@@ -2208,7 +2217,7 @@ const act={
   worldUse:id=>{drafts['c-world']=id;render()},
   callShow:id=>{const k=V.sub.id+':'+id;V.callOpen=V.callOpen===k?null:k;render()},
   callDial:id=>{V.convMenu=null;if(elOn(S.chars[id]))elUnlock();callDial(id)},
-  elSave:()=>{const v=(($('#el-key')||{}).value||'').trim();if(!v){toast('先貼上 ElevenLabs 金鑰');return}elSet({key:v});toast('ElevenLabs 金鑰存好了');render()},
+  elSave:()=>{const v=(($('#el-key')||{}).value||'').replace(/\s+/g,'');if(!v){toast('先貼上 ElevenLabs 金鑰');return}elSet({key:v});toast('ElevenLabs 金鑰存好了');render()},
   elClear:()=>{elSet({key:''});toast('已經清除 ElevenLabs 金鑰');render()},
   vdOpen:()=>{if(VD)VD.open=true;render()},
   vdPlay:i=>{const p=VD&&VD.prev[+i];if(p)vdPlay(p.b64)},
@@ -2244,8 +2253,8 @@ const act={
   vdDel:async()=>{const id=VD.cid,c=S.chars[id];const cur=drafts['c-voice']??(c&&c.voice);if(!cur)return;if(!confirm('要移除他的聲音嗎？講電話時會變回只有字幕。'))return;
     if(c&&c.voiceOwn===cur){try{await elApi('/v1/voices/'+encodeURIComponent(cur),'DELETE')}catch(e){if(e&&e.st!==404&&e.st!=='net'){toast(elDesignErr(e));return}}c.voiceOwn=''}
     drafts['c-voice']='';if(c){c.voice='';save('chars',id)}VD.open=true;toast('已經移除聲音');render()},
-  elInfo:async()=>{try{const j=await elApi('/v1/user/subscription');const left=Math.max(0,(j.character_limit||0)-(j.character_count||0));toast(`這個月還剩 ${left.toLocaleString()} 點（共 ${(j.character_limit||0).toLocaleString()} 點）${j.voice_limit?`・自訂聲音最多 ${j.voice_limit} 個`:''}`)}catch(e){toast(e&&(e.st===401||e.st===403)?'這把金鑰沒有「讀取帳號資料」的權限，看不到點數（不影響講電話）':elDesignErr(e))}},
-  voiceTry:async()=>{const v=(($('#c-voice')||{}).value||drafts['c-voice']||'').replace(/[^A-Za-z0-9]/g,'');if(!elCfg().key){toast('要先到「我」填 ElevenLabs 金鑰');return}if(!v){toast('先貼上聲音 ID');return}elUnlock();toast('試聽中…');try{const url=await elTTS(v,'喂？是我。今天過得怎麼樣？有沒有想我？',vdSet(VD&&VD.cid||''));elStop();const a=elAudio||(elAudio=new Audio());a.onended=()=>URL.revokeObjectURL(url);a.src=url;await a.play()}catch(e){toast(e&&e.st?elErrTxt(e).replace('，先用字幕',''):'手機擋住了聲音，再按一次試聽')}},
+  elInfo:async()=>{try{const j=await elApi('/v1/user/subscription');const left=Math.max(0,(j.character_limit||0)-(j.character_count||0));toast(`這個月還剩 ${left.toLocaleString()} 點（共 ${(j.character_limit||0).toLocaleString()} 點）${j.voice_limit?`・自訂聲音最多 ${j.voice_limit} 個`:''}`)}catch(e){toast(/missing_permission/i.test(String(e&&e.code)+String(e&&e.m))?'金鑰是對的，只是沒有打開「User（讀取）」權限，所以看不到點數（不影響講電話）':elDesignErr(e))}},
+  voiceTry:async()=>{const v=(($('#c-voice')||{}).value||drafts['c-voice']||'').replace(/[^A-Za-z0-9]/g,'');if(!elCfg().key){toast('要先到「我」填 ElevenLabs 金鑰');return}if(!v){toast('先貼上聲音 ID');return}elUnlock();toast('試聽中…');try{const url=await elTTS(v,'喂？是我。今天過得怎麼樣？有沒有想我？',vdSet(VD&&VD.cid||''));elStop();const a=elAudio||(elAudio=new Audio());a.onended=()=>URL.revokeObjectURL(url);a.src=url;await a.play()}catch(e){toast(e&&e.st?elErrTxt(e).replace('，這通先用字幕','').replace('，先用字幕',''):'手機擋住了聲音，再按一次試聽')}},
   locPick:id=>{V.locPick=V.locPick===id?null:id;render()},
   openTouch:id=>{if(!TOUCH_ON)return;V.charMenu=null;V.convMenu=null;go({k:'touch',id,from:fromConv()})},
   tTap:(id,el)=>tTap(id,el.dataset.k),
