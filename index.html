@@ -1651,7 +1651,7 @@ function vLoc(id){const c=S.chars[id];if(!c)return vChars();let h=subHead(`${esc
   return h}
 
 /* ---------- 來電／打電話（字幕通話） ---------- */
-const CALL_WIN=8*60e3;            // 預定時間後 8 分鐘內點開都還在響（通知小幫手最多晚 5 分鐘）
+const CALL_WIN=20*60e3;            // 預定時間後 20 分鐘內點開都還在響（通知小幫手最多晚 5 分鐘）
 const CALL_RING=40e3;             // 響 40 秒沒接就是未接
 const CALL_GAP={often:1,some:2.5,rare:6};   // 平均幾天打一次
 const CALL_FREQ_L=[['auto','依人設決定'],['often','常常（大約每天）'],['some','偶爾（兩三天一次）'],['rare','很少（大約一週一次）'],['off','不打電話']];
@@ -1669,10 +1669,12 @@ function callBusyAt(c,ts){const r=schedAt(c,ts);return r&&r.cur&&CALL_BUSY.test(
 /* 挑一個他有空、你也不在安靜時段的時間 */
 function callPickTime(c,t0){let t=t0;for(let i=0;i<10;i++){t=skipQuiet(t);if(!callBusyAt(c,t)&&!callQ().some(x=>Math.abs(x.at-t)<45*60e3))return t;t+=(30+Math.random()*40)*60e3}return null}
 /* 寫好開場白（和沒接時要傳的訊息） */
+/* 通話用的優先通道：不跟背景工作排隊（背景每次要隔 6 秒、一分鐘太多次就放棄），失敗自動再試一次 */
+async function askCall(prompt){for(let i=0;i<2;i++){if(Date.now()<noAIUntil)return null;try{const t=await askNow(prompt,null,true);if(t)return t}catch(e){if(e===429||e===403||e===404||e===400)return null}if(!i)await sleep(2500)}return null}
 async function callGen(cid,at,kind,why){const ch=S.chars[cid],c=S.convs[ensureDM(cid)];const d=new Date(at),act=(schedAt(ch,at)||{}).cur;
   const sit=kind==='back'?`${meName()}剛剛打電話給你，你${why?'在'+why+'，':''}沒接到，現在你回撥給她。`:kind==='out'?`${meName()}打電話給你，你接起來了。`:`你想聽聽${meName()}的聲音，主動打電話（語音通話）給她，她接起來了。`;
   const prompt=`你正在扮演一個角色。你和「${meName()}」平常用類似 LINE 的聊天軟體傳訊息，現在是用它講語音電話。\n\n${persona(ch,true)}\n\n現在是星期${WD[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}（${meName()}那邊的時間）。${dayCtx(cid,at)}${schedCtx(cid,at)}${act?`你這時候在：${act.a}。`:''}\n${sit}\n\n最近的私訊：\n${hist(c,14)}\n\n請照下面的格式回答，不要加其他東西：\n開場：\n（電話接通後你先說的話，1～3 句，每句一行。是講電話的口語，可以有「喂」、語氣詞，符合你的個性和那個時間點；不要寫動作、表情或括號旁白，不要用 emoji）${kind==='out'?'':`\n未接：\n（如果${meName()}沒接電話，你之後傳給她的一則私訊，1 句，符合你的個性）`}\n\n${RULE(pov(cid))}\n電話裡不能傳貼圖、照片、轉帳或禮物，不要寫任何【】代碼。`;
-  const t=await ask(prompt,null,true);if(!t)return null;
+  const t=await (kind==='out'?askCall(prompt):ask(prompt,null,true));if(!t)return null;
   const part=(k)=>{const m=t.split(/^\s*(開場|未接)\s*[:：]\s*$/m);const i=m.indexOf(k);return i>=0?m[i+1]||'':''};
   let open=part('開場'),miss=part('未接');if(!open&&!miss)open=t;
   const cl=x=>lines(x,[ch.name]).map(l=>callClean(l.t)).filter(Boolean);
@@ -1764,12 +1766,12 @@ async function callSend(){const x=CALL;if(!x||x.st!=='talk')return;const k=docum
   k.value='';x.draft='';const l={f:'me',t:t.slice(0,300)};x.lines.push(l);x.shown.push(l);x.busy=true;callDraw();
   let out=null,hang=false;try{out=await callReplyAI(x)}catch(e){}
   if(CALL!==x)return;x.busy=false;
-  if(!out||!out.length){out=['……喂？剛剛訊號不太好，妳說什麼？'];}
+  if(!out||!out.length){x.fail=(x.fail||0)+1;out=x.fail>1?['……喂？訊號真的太差了，聽不太清楚。','先掛了，晚點再說。']:['……喂？剛剛訊號不太好，妳說什麼？'];if(x.fail>1)hang=true}else x.fail=0;
   if(out.some(t=>/【\s*掛斷\s*】|\[掛斷\]/.test(t)))hang=true;
   callSay(out.map(t=>callClean(t.replace(/【\s*掛斷\s*】|\[掛斷\]/g,''))).filter(Boolean),hang)}
 async function callReplyAI(x){const ch=S.chars[x.cid],c=S.convs[ensureDM(x.cid)],now=Date.now(),d=new Date(now);
   const prompt=`你正在扮演一個角色，現在正在和「${meName()}」講語音電話（聽得到彼此的聲音）。\n\n${persona(ch,true)}\n\n現在是星期${WD[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}（${meName()}那邊的時間）。${dayCtx(x.cid,now)}${schedCtx(x.cid,now)}這通電話是${x.dir==='out'?meName()+'打給你的':'你打給'+meName()+'的'}，已經講了 ${Math.max(1,Math.round((now-x.t0)/60e3))} 分鐘。\n\n講電話之前的私訊：\n${hist(c,10)}\n\n電話裡到目前為止的對話：\n${x.lines.map(l=>`${l.f==='me'?meName():ch.name}：${l.t}`).join('\n')}\n\n現在換「${ch.name}」說話。1～3 句，每句一行，是講電話的口語，可以有語氣詞、停頓；要接住${meName()}剛剛說的話。不要寫動作、表情或括號旁白，不要用 emoji、貼圖、照片、轉帳、禮物或任何【】代碼。如果電話該結束了（你要去忙、她說要掛、聊得差不多了），在最後一行只寫【掛斷】。只輸出你說的話，不要加名字。\n\n${RULE(pov(x.cid))}`;
-  const t=await ask(prompt,null,true);if(!t)return null;return lines(t,[ch.name]).map(l=>l.t.trim()).filter(Boolean).slice(0,4)}
+  const t=await askCall(prompt);if(!t)return null;return lines(t,[ch.name]).map(l=>l.t.trim()).filter(Boolean).slice(0,4)}
 function callEnd(byMe){const x=CALL;if(!x)return;callToneStop();clearTimeout(x.rt);clearTimeout(x.dt);
   if(x.st==='talk'){const dur=Math.round((Date.now()-x.t0)/1000);callRec(x.cid,{dir:x.dir,st:'done',dur,lines:x.lines.slice(-60)},x.t0);x.st='end';x.endTxt=(byMe?'通話結束':'對方已掛斷')+'・'+durTxt(dur);x.q=[];callDraw();setTimeout(()=>{if(CALL===x)callClose()},1600)}
   else{CALL=null;callDraw()}
@@ -1779,7 +1781,7 @@ function callClose(){CALL=null;callToneStop();callDraw()}
 async function callDial(cid){if(CALL||!S.chars[cid])return;if(!aiReady()){toast('要先設定好 AI 金鑰才能打電話');return}const c=S.chars[cid];
   CALL={id:nid(),cid,dir:'out',st:'dial',lines:[],shown:[],q:[],ts:Date.now()};callDraw();callTone('dial');
   const busyA=callBusyAt(c,Date.now()),sleep=/睡/.test(busyA),rs=(c.rSpeed==='auto'?c.autoRS:c.rSpeed)||'mid';
-  const pick=busyA?(sleep?.3:.15):rs==='busy'?.7:.92,ok=Math.random()<pick,wait=(ok?3+Math.random()*7:20+Math.random()*8)*1000;
+  const lv=romLv(c),pick=Math.min(.97,(busyA?(sleep?.5:.4):rs==='busy'?.8:.95)+(lv&&busyA?.15:0)),ok=Math.random()<pick,wait=(ok?3+Math.random()*7:20+Math.random()*8)*1000;
   CALL.dt=setTimeout(async()=>{const x=CALL;if(!x||x.cid!==cid||x.st!=='dial')return;
     if(!ok){callToneStop();callRec(cid,{dir:'out',st:'miss'},x.ts);x.st='end';x.endTxt='對方沒有接聽';callDraw();setTimeout(()=>{if(CALL===x)callClose()},1800);save();render();callBack(cid,busyA);return}
     callToneStop();x.st='conn';callDraw();let g=null;try{g=await callGen(cid,Date.now(),'out')}catch(e){}
